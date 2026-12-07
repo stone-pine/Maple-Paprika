@@ -1,0 +1,1 @@
+{"name":"maple-paprika","private":true,"type":"module","scripts":{"test":"node --test \"tests/unit/**/*.test.js\"","test:e2e":"node --test \"tests/e2e/**/*.test.js\""}}
