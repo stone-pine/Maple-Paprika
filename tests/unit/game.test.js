@@ -90,7 +90,7 @@ test('winner by points, not by correct count; ties draw', () => {
   assert.equal(s.players[0].correct, 2);
   assert.equal(s.players[1].correct, 1);
   assert.equal(winner(s), -1);
-  // B has fewer correct answers but more points
+  // B has equal correct count but more points
   s = play([true, false, false], [false, false, true]);
   assert.equal(winner(s), 1);
   s = play([false, false, true], [true, true, false]);
@@ -124,4 +124,35 @@ test('input state is not mutated', () => {
 test('createGame validates players and questions', () => {
   assert.throws(() => createGame({ mode: 'duel', topic: 't', questions: Q, players: ['A'] }));
   assert.throws(() => createGame({ mode: 'solo', topic: 't', questions: [] }));
+});
+
+test('winner is decided by points even when the other player has more correct answers', () => {
+  const qs = [
+    { id: 'a', type: 'tf', difficulty: 'easy', answer: true },
+    { id: 'b', type: 'estimate', difficulty: 'hard', answer: 50, min: 0, max: 100 },
+  ];
+  let s = createGame({ mode: 'duel', topic: 't', questions: qs, players: ['A', 'B'] });
+  // A: easy correct (100 pts, 1 correct) + estimate way off (0)
+  // B: easy wrong (0) + estimate 60 -> partial credit, not "correct", but 130 pts
+  s = submitAnswer(beginTurn(s), true);
+  s = submitAnswer(beginTurn(s), false);
+  s = next(s);
+  s = submitAnswer(beginTurn(s), 0);
+  s = submitAnswer(beginTurn(s), 60);
+  s = next(s);
+  assert.equal(s.players[0].correct, 1);
+  assert.equal(s.players[1].correct, 0);
+  assert.equal(s.players[0].score, 100);
+  assert.equal(s.players[1].score, 130);
+  assert.equal(winner(s), 1);
+});
+
+test('all transitions throw in the done phase', () => {
+  let s = createGame({ mode: 'solo', topic: 't', questions: Q });
+  s = next(submitAnswer(s, 1));
+  s = next(submitAnswer(s, true));
+  assert.equal(s.phase, 'done');
+  assert.throws(() => submitAnswer(s, 1), /Invalid phase/);
+  assert.throws(() => beginTurn(s), /Invalid phase/);
+  assert.throws(() => next(s), /Invalid phase/);
 });
