@@ -30,9 +30,9 @@ export default {
     explanation: 'Paella kommt aus Valencia, Pierogi sind polnische Teigtaschen, Kimchi ist fermentiertes Gemüse aus Korea, und Pad Thai ist ein thailändisches Gericht aus gebratenen Nudeln.'
   },
   'fo-007': {
-    prompt: 'In welcher Stadt findet die berühmte Karnevalsparade im Sambódromo statt?',
+    prompt: 'In welcher Stadt findet die berühmte Karnevalsparade im Sambodrom statt?',
     options: ['Buenos Aires', 'Havanna', 'Lima', 'Rio de Janeiro'],
-    explanation: 'Das Sambódromo in Rio de Janeiro wurde von Oscar Niemeyer entworfen und 1984 eröffnet. Während des Karnevals treten dort die Sambaschulen gegeneinander an.'
+    explanation: 'Das Sambodrom in Rio de Janeiro wurde von Oscar Niemeyer entworfen und 1984 eröffnet. Während des Karnevals treten dort die Sambaschulen gegeneinander an.'
   },
   'fo-008': {
     prompt: 'Richtig oder falsch: Paella, das berühmte spanische Reisgericht, stammt aus der Region Valencia.',
@@ -58,7 +58,7 @@ export default {
   },
   'fo-013': {
     prompt: 'Bringe diese Komponisten in die Reihenfolge ihrer Geburtsjahre.',
-    orderLabel: 'Frühest geboren zuerst',
+    orderLabel: 'Frühestes Geburtsjahr zuerst',
     items: ['Johann Sebastian Bach', 'Wolfgang Amadeus Mozart', 'Ludwig van Beethoven', 'Frédéric Chopin'],
     explanation: 'Bach wurde 1685 geboren, Mozart 1756, Beethoven 1770 und Chopin 1810.'
   },
@@ -88,8 +88,8 @@ export default {
   'fo-019': {
     prompt: 'Ordne diese Chilischoten nach ihrer typischen Schärfe auf der Scoville-Skala.',
     orderLabel: 'Mildeste zuerst',
-    items: ['Paprika', 'Jalapeño', 'Cayenne', 'Habanero'],
-    explanation: 'Paprika hat 0 Scoville-Einheiten, Jalapeños etwa 2.500 bis 10.000, Cayennepfeffer etwa 25.000 bis 50.000 und Habaneros ungefähr 100.000 bis 350.000.'
+    items: ['Gemüsepaprika', 'Jalapeño', 'Cayenne', 'Habanero'],
+    explanation: 'Gemüsepaprika hat 0 Scoville-Einheiten, Jalapeños etwa 2.500 bis 10.000, Cayennepfeffer etwa 25.000 bis 50.000 und Habaneros ungefähr 100.000 bis 350.000.'
   },
   'fo-020': {
     prompt: 'Wie heißt die japanische Kunst, zerbrochene Keramik mit goldhaltigem Lack zu reparieren?',
@@ -107,7 +107,7 @@ export default {
   },
   'fo-023': {
     prompt: 'In welchem Jahr fanden in Athen die ersten Olympischen Spiele der Neuzeit statt?',
-    explanation: 'Die Olympischen Sommerspiele 1896 in Athen wurden vom Internationalen Olympischen Komitee von Pierre de Coubertin organisiert. Die Angaben zur Zahl der teilnehmenden Nationen schwanken zwischen etwa 10 und 15.'
+    explanation: 'Die Olympischen Sommerspiele 1896 in Athen wurden vom Internationalen Olympischen Komitee unter Pierre de Coubertin organisiert. Die Angaben zur Zahl der teilnehmenden Nationen schwanken zwischen etwa 10 und 15.'
   },
   'fo-024': {
     prompt: 'Wie heißt die kalte spanische Suppe aus rohen pürierten Tomaten, Paprika und Gurken?',

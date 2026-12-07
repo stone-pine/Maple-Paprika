@@ -98,7 +98,7 @@ export default {
   },
   'hi-017': {
     prompt: 'Richtig oder falsch: Der Große Brand von London ereignete sich im 18. Jahrhundert.',
-    explanation: 'Er wütete im September 1666 mehrere Tage lang, also im 17. Jahrhundert. Er zerstörte rund 13.000 Häuser und die alte St-Pauls-Kathedrale.'
+    explanation: 'Er wütete im September 1666 mehrere Tage lang, also im 17. Jahrhundert. Er zerstörte rund 13.000 Häuser und die alte St.-Pauls-Kathedrale.'
   },
   'hi-018': {
     prompt: 'Im Jahr 1453 fiel Konstantinopel, die Hauptstadt des Byzantinischen Reichs, an welche Macht?',
@@ -121,7 +121,7 @@ export default {
   'hi-022': {
     prompt: 'Welcher Vertrag von 1494 teilte neu entdeckte Länder außerhalb Europas zwischen Spanien und Portugal auf?',
     options: ['Vertrag von Lissabon', 'Vertrag von Madrid', 'Frieden von Utrecht', 'Vertrag von Tordesillas'],
-    explanation: 'Der Vertrag von Tordesillas, am 7. Juni 1494 unterzeichnet, legte eine Linie 370 Leguas westlich der Kapverdischen Inseln fest. Die Küste Brasiliens lag auf der portugiesischen Seite, ein Grund dafür, dass in Brasilien Portugiesisch gesprochen wird.'
+    explanation: 'Der Vertrag von Tordesillas, am 7. Juni 1494 unterzeichnet, legte eine Linie 370 Léguas westlich der Kapverdischen Inseln fest. Die Küste Brasiliens lag auf der portugiesischen Seite, ein Grund dafür, dass in Brasilien Portugiesisch gesprochen wird.'
   },
   'hi-023': {
     prompt: 'Bringe diese Ereignisse aus dem Mittelalter und der frühen Neuzeit in die richtige Reihenfolge.',
@@ -137,7 +137,7 @@ export default {
   },
   'hi-024': {
     prompt: 'Wie hieß die Hauptstadt der Azteken, die auf einer Insel im Texcoco-See lag und 1521 von Cortés erobert wurde?',
-    answers: ['Tenochtitlan', 'Tenochtitlán', 'México-Tenochtitlán'],
+    answers: ['Tenochtitlan', 'Tenochtitlán', 'México-Tenochtitlán', 'Mexiko-Tenochtitlan', 'Mexiko-Tenochtitlán'],
     explanation: 'Um 1325 gegründet, war Tenochtitlán die größte Stadt des präkolumbischen Amerika. Heute steht Mexiko-Stadt auf ihren Ruinen.'
   },
   'hi-025': {
