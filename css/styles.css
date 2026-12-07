@@ -451,6 +451,7 @@ input, textarea { font: inherit; color: inherit; -webkit-user-select: text; user
 
 /* ---------- home ---------- */
 .home { gap: 20px; }
+.home > * { flex-shrink: 0; } /* short screens (568px) scroll instead of squashing the Daily tile */
 .home-head { display: flex; align-items: center; gap: 16px; padding: 6px 0 4px; }
 .home-head .logo { width: 68px; height: 68px; border-radius: 17px; animation: mp-arrive 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 .home-head .wordmark { font-size: 34px; }
@@ -476,6 +477,14 @@ input, textarea { font: inherit; color: inherit; -webkit-user-select: text; user
   transition: background-color 120ms, color 120ms;
 }
 .lang-btn[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+.home-head .wordmark { white-space: nowrap; min-width: 0; }
+.lang-switch { flex: none; }
+/* Small phones (320–374px): smaller logo and wordmark so the switch fits beside them. */
+@media (max-width: 374px) {
+  .home-head { gap: 10px; }
+  .home-head .logo { width: 52px; height: 52px; border-radius: 13px; }
+  .home-head .wordmark { font-size: 28px; }
+}
 
 .daily {
   position: relative;

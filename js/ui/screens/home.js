@@ -42,7 +42,7 @@ export function render(app) {
       h('span', { class: 'daily-sub' }, t('home.dailyDone')),
     ]
     : [
-      h('span', { class: 'daily-title' }, t('home.dailyTitle', { n: DAILY_COUNT })),
+      h('span', { class: 'daily-title' }, tn('home.dailyTitle', DAILY_COUNT)),
       h('span', { class: 'daily-sub' }, t('home.dailySub')),
       h('span', { class: 'daily-cta' }, t('home.play')),
     ]);
