@@ -17,11 +17,11 @@ export default {
   'sc-004': {
     prompt: 'Bring diese Planeten nach ihrem Abstand von der Sonne in die richtige Reihenfolge.',
     items: ['Merkur', 'Erde', 'Jupiter', 'Neptun'],
-    orderLabel: 'Der Sonne am nächsten zuerst',
+    orderLabel: 'Sonnennächster zuerst',
     explanation: 'Merkur ist der Sonne am nächsten, Neptun ist der am weitesten entfernte der acht Planeten. Das Licht der Sonne braucht über vier Stunden bis zum Neptun.',
   },
   'sc-005': {
-    prompt: 'Welches Gas nehmen Pflanzen aus der Luft auf, um bei der Photosynthese Nährstoffe herzustellen?',
+    prompt: 'Welches Gas nehmen Pflanzen aus der Luft auf, um daraus bei der Photosynthese Nahrung aufzubauen?',
     answers: ['Kohlenstoffdioxid', 'Kohlendioxid', 'CO2', 'CO₂'],
     explanation: 'Pflanzen wandeln mithilfe von Sonnenlicht Kohlenstoffdioxid und Wasser in Zucker und Sauerstoff um. Der Sauerstoff wird dabei als Nebenprodukt abgegeben.',
   },
@@ -91,12 +91,12 @@ export default {
   'sc-019': {
     prompt: 'Welches Metall ist bei normaler Raumtemperatur flüssig?',
     options: ['Quecksilber', 'Blei', 'Zinn', 'Zink'],
-    explanation: 'Quecksilber schmilzt bei etwa minus 39 Grad Celsius. Der englische Name „quicksilver“ beschreibt, wie es wie flüssiges Silber fließt.',
+    explanation: 'Quecksilber schmilzt bei etwa minus 39 Grad Celsius. Der deutsche Name Quecksilber bedeutet „lebendiges Silber“, weil es wie flüssiges Silber fließt.',
   },
   'sc-020': {
     prompt: 'Welches Element kommt in der Erdkruste, gemessen an der Masse, am häufigsten vor?',
-    options: ['Silicium', 'Aluminium', 'Eisen', 'Sauerstoff'],
-    explanation: 'Sauerstoff macht etwa 46 Massenprozent der Erdkruste aus, größtenteils gebunden in Silikatmineralen. Silicium folgt mit rund 28 Prozent auf Platz zwei.',
+    options: ['Silizium', 'Aluminium', 'Eisen', 'Sauerstoff'],
+    explanation: 'Sauerstoff macht etwa 46 Massenprozent der Erdkruste aus, größtenteils gebunden in Silikatmineralen. Silizium folgt mit rund 28 Prozent auf Platz zwei.',
   },
   'sc-021': {
     prompt: 'Richtig oder falsch: Kraken haben drei Herzen.',
@@ -116,7 +116,7 @@ export default {
   'sc-024': {
     prompt: 'Welches Metall hat das chemische Symbol W?',
     answers: ['Wolfram', 'Tungsten'],
-    explanation: 'Das Symbol W kommt von Wolfram, dem deutschen Namen des Elements, der auch in einigen anderen Sprachen üblich ist. Wolfram hat den höchsten Schmelzpunkt aller Metalle.',
+    explanation: 'Das Symbol W kommt von „Wolfram“. Im Englischen heißt das Element „tungsten“. Wolfram hat den höchsten Schmelzpunkt aller Metalle.',
   },
   'sc-025': {
     prompt: 'Welcher Planet rotiert auf der Seite liegend, mit einer Achsneigung von etwa 98 Grad?',

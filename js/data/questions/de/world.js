@@ -36,7 +36,7 @@ export default {
     explanation: 'Der Kilimandscharo ragt 5.895 m hoch im Nordosten Tansanias auf, nahe der kenianischen Grenze. Er ist ein ruhender Vulkan und der höchste frei stehende Berg der Welt.',
   },
   'wo-008': {
-    prompt: 'Richtig oder falsch: Australien ist von Ost nach West breiter als der Mond im Durchmesser.',
+    prompt: 'Richtig oder falsch: Australien ist von Ost nach West breiter als der Durchmesser des Mondes.',
     explanation: 'Das australische Festland erstreckt sich über fast 4.000 km von Ost nach West, während der Durchmesser des Mondes etwa 3.474 km beträgt.',
   },
   'wo-009': {
@@ -61,7 +61,7 @@ export default {
   'wo-013': {
     prompt: 'Welche schmale Meerenge verbindet den Atlantik mit dem Mittelmeer?',
     options: ['Bosporus', 'Straße von Gibraltar', 'Straße von Hormus', 'Straße von Messina'],
-    explanation: 'Die Straße von Gibraltar trennt Spanien von Marokko und ist an der schmalsten Stelle nur etwa 14 km breit. In der Antike nannte man ihre Felsenkaps die Säulen des Herakles.',
+    explanation: 'Die Straße von Gibraltar trennt Spanien von Marokko und ist an der schmalsten Stelle nur etwa 14 km breit. In der Antike nannte man die Felsen an beiden Ufern die Säulen des Herakles.',
   },
   'wo-014': {
     prompt: 'Wie hoch ist der Mount Everest laut der chinesisch-nepalesischen Vermessung von 2020 über dem Meeresspiegel, in Metern?',
@@ -99,9 +99,9 @@ export default {
     explanation: 'Petra ist die rosarote Felsenstadt der Nabatäer, Angkor Wat die größte religiöse Tempelanlage der Welt. Chichén Itzá ist eine Maya-Stadt, und der Tafelberg ragt über Kapstadt auf.',
   },
   'wo-021': {
-    prompt: 'Welches dieser Länder ist „doppelt eingeschlossen“, das heißt, alle seine Nachbarn haben ebenfalls keinen Meereszugang?',
+    prompt: 'Welches dieser Länder ist ein doppelter Binnenstaat, das heißt, auch alle seine Nachbarn haben keinen Meereszugang?',
     options: ['Bolivien', 'Mongolei', 'Kasachstan', 'Usbekistan'],
-    explanation: 'Usbekistan und Liechtenstein gelten allgemein als die einzigen beiden doppelt eingeschlossenen Länder (wenn man das Kaspische Meer als See betrachtet). Um von Usbekistan aus einen Ozean zu erreichen, muss man mindestens zwei Grenzen überqueren.',
+    explanation: 'Usbekistan und Liechtenstein gelten allgemein als die einzigen beiden doppelten Binnenstaaten (wenn man das Kaspische Meer als See betrachtet). Um von Usbekistan aus einen Ozean zu erreichen, muss man mindestens zwei Grenzen überqueren.',
   },
   'wo-022': {
     prompt: 'In welchem Jahr wurde der Sueskanal für die Schifffahrt eröffnet?',
