@@ -109,3 +109,31 @@ export async function startRound(page, base, { mode = 'solo', topic = 'mixed', c
   await tid(page, 'start').click();
   await tid(page, mode === 'duel' ? 'handoff' : 'answer-view').waitFor();
 }
+
+// Everything that would reveal a previous answer or result on the answer view now on screen.
+// Returns a list of problems (empty = the view is pristine). Used for Player B's view in a duel
+// and for the "not auto-submitted" check.
+export async function freshProblems(page, q) {
+  const problems = await page.evaluate(() => {
+    const out = [];
+    const v = document.querySelector('[data-testid="answer-view"]');
+    if (!v) return ['no answer view'];
+    const marks = '.selected, .correct, .wrong, .paired, .mark, .is-right, .is-wrong, .is-close';
+    const n = v.querySelectorAll(marks).length + (v.matches(marks) ? 1 : 0);
+    if (n) out.push(`${n} element(s) with a selected/result class`);
+    if (document.querySelector('[data-testid="explanation"], .explanation, [data-testid="feedback"], .result')) out.push('feedback or explanation in the DOM');
+    if (v.querySelector('[aria-pressed="true"]')) out.push('aria-pressed=true');
+    const input = v.querySelector('[data-testid="type-input"]');
+    if (input && (input.value !== '' || input.disabled)) out.push(`type input carries "${input.value}" / disabled=${input.disabled}`);
+    if (v.querySelector('[data-testid="estimate-slider"]:disabled')) out.push('estimate slider locked');
+    if (v.querySelector('[data-testid^="order-item-"]') && !v.querySelector('.order-btn:not(:disabled)')) out.push('order view locked');
+    return out;
+  });
+  if (q.type === 'estimate') {
+    const dp = String(q.step).includes('.') ? String(q.step).length - String(q.step).indexOf('.') - 1 : 0;
+    const mid = Number(Math.min(q.max, Math.max(q.min, Math.round(((q.min + q.max) / 2 - q.min) / q.step) * q.step + q.min)).toFixed(dp));
+    const val = Number(await tid(page, 'estimate-slider').inputValue());
+    if (val !== mid) problems.push(`estimate slider at ${val}, default is ${mid}`);
+  }
+  return problems;
+}

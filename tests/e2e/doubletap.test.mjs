@@ -2,7 +2,7 @@
 // not skip feedback, auto-answer the next question, or skip a handoff / reveal.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, tid, byId, prepare } from './helpers.mjs';
+import { launch, tid, byId, prepare, freshProblems } from './helpers.mjs';
 
 let env;
 before(async () => { env = await launch(); });
@@ -22,11 +22,7 @@ async function doubleTap(page, locator) {
   await page.waitForTimeout(80);
 }
 const count = (page) => tid(page, 'question-count').textContent().then((t) => t.replace(/\s/g, ''));
-const isFresh = (page) => page.evaluate(() => {
-  const v = document.querySelector('[data-testid="answer-view"]');
-  return Boolean(v) && !v.querySelector('.selected, .correct, .wrong, .paired')
-    && !document.querySelector('[data-testid="explanation"], [data-testid="feedback"]');
-});
+const isFresh = async (page) => (await freshProblems(page, await qNow(page))).length === 0;
 const qNow = async (page) => byId.get(await tid(page, 'answer-view').getAttribute('data-qid'));
 
 test('solo: double-tap on option/Submit and Next never skips a question or its feedback', async () => {

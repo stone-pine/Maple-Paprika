@@ -1,7 +1,7 @@
 // End-to-end tests: the real app in headless Chrome with an iPhone 15 viewport and touch.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, tid, BANK, currentQuestion, answerSolo, answerDuel, startRound } from './helpers.mjs';
+import { launch, tid, BANK, currentQuestion, answerSolo, answerDuel, startRound, freshProblems } from './helpers.mjs';
 
 let env;
 before(async () => { env = await launch(); });
@@ -60,12 +60,14 @@ for (const type of ['mc', 'tf', 'estimate', 'order', 'match', 'type']) {
 test('duel: Player B never sees Player A\'s answer before answering', async () => {
   const { context, page, errors } = await fresh();
   try {
-    await startRound(page, env.base, { mode: 'duel', count: 5, seed: 1, names: ['Ana', 'Ben'] });
-    for (let i = 1; i <= 5; i++) {
+    const seen = new Set();
+    await startRound(page, env.base, { mode: 'duel', count: 30, seed: 1, names: ['Ana', 'Ben'] });
+    for (let i = 1; i <= 30; i++) {
       assert.equal((await page.locator('.handoff-title').textContent()), 'Ana, your turn');
       await tid(page, 'handoff-go').click();
       await tid(page, 'answer-view').waitFor();
-      const q = await answerDuel(page, i % 2 === 0); // Ana right on even, wrong on odd
+      const q = await answerDuel(page, i % 2 === 0);
+      seen.add(q.type); // Ana right on even, wrong on odd
 
       await tid(page, 'handoff').waitFor();
       const handoffText = await bodyText(page);
@@ -75,15 +77,7 @@ test('duel: Player B never sees Player A\'s answer before answering', async () =
 
       await tid(page, 'handoff-go').click();
       await tid(page, 'answer-view').waitFor();
-      const leaked = await page.evaluate(() => {
-        const v = document.querySelector('[data-testid="answer-view"]');
-        return {
-          marked: v.querySelectorAll('.selected, .correct, .wrong, .paired, .mark').length,
-          explanation: document.querySelectorAll('[data-testid="explanation"], .explanation, [data-testid="feedback"]').length,
-          pressed: v.querySelectorAll('[aria-pressed="true"]').length,
-        };
-      });
-      assert.deepEqual(leaked, { marked: 0, explanation: 0, pressed: 0 }, 'Player B sees no trace of A\'s response');
+      assert.deepEqual(await freshProblems(page, q), [], `Player B sees no trace of A's response (${q.type})`);
       await answerDuel(page, true); // Ben right
 
       await tid(page, 'reveal').waitFor();
@@ -93,8 +87,9 @@ test('duel: Player B never sees Player A\'s answer before answering', async () =
       assert.equal(await tid(page, 'reveal-player-0').count(), 1);
       assert.equal(await tid(page, 'reveal-player-1').count(), 1);
       await tid(page, 'next').click();
-      if (i < 5) await tid(page, 'handoff').waitFor();
+      if (i < 30) await tid(page, 'handoff').waitFor();
     }
+    assert.deepEqual([...seen].sort(), ['estimate', 'match', 'mc', 'order', 'tf', 'type'], 'privacy checked on every question type');
     await tid(page, 'winner').waitFor();
     assert.ok(await tid(page, 'winner').isVisible());
     assert.equal(await tid(page, 'winner').getAttribute('data-winner'), 'Ben', 'Ben answered everything right');
