@@ -217,3 +217,31 @@ each('a tap near the top edge of a button acts', async (page) => {
   await page.touchscreen.tap(o.x + o.width / 2, o.y + 6);
   await tid(page, 'feedback').waitFor({ timeout: 2000 });
 });
+
+// iOS ignores a tap on a range track (only dragging the thumb works) but still delivers a click.
+each('a tap on the slider track sets the value under the finger', async (page) => {
+  await startRound(page, env.base, { count: 5, seed: 2 }); // seed 2 opens with an estimate question
+  const q = await currentQuestion(page);
+  assert.equal(q.type, 'estimate');
+  await idle(page);
+  const slider = tid(page, 'estimate-slider');
+  const b = await slider.boundingBox();
+  const x = b.x + b.width * 0.8;
+  const f = Math.min(1, Math.max(0, (x - b.x - 16) / (b.width - 32)));
+  const dp = String(q.step).includes('.') ? String(q.step).length - String(q.step).indexOf('.') - 1 : 0;
+  const snapped = Number(Math.min(q.max, Math.max(q.min, Math.round((q.min + f * (q.max - q.min) - q.min) / q.step) * q.step + q.min)).toFixed(dp));
+  const click = (px) => slider.evaluate((el, cx) => {
+    const r = el.getBoundingClientRect();
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: cx, clientY: r.top + r.height / 2 }));
+  }, px);
+  const before = await tid(page, 'estimate-value').textContent();
+  await click(x);
+  assert.equal(Number(await slider.inputValue()), snapped);
+  assert.notEqual(await tid(page, 'estimate-value').textContent(), before);
+
+  // Locked: the same kind of tap changes nothing.
+  await tid(page, 'submit').click();
+  await tid(page, 'feedback').waitFor();
+  await click(b.x + b.width * 0.2);
+  assert.equal(Number(await slider.inputValue()), snapped);
+});

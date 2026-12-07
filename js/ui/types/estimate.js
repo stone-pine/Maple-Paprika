@@ -20,6 +20,11 @@ export function mount(container, q, { onSubmit, footer }) {
     return Number(Math.min(q.max, Math.max(q.min, n)).toFixed(dp));
   };
   let value = snap((q.min + q.max) / 2);
+  // The 32px thumb's centre runs from 16px to width - 16px.
+  const valueAt = (clientX, rect) => {
+    const f = (clientX - rect.left - 16) / (rect.width - 32);
+    return snap(q.min + Math.min(1, Math.max(0, f)) * (q.max - q.min));
+  };
   const frac = (v) => (v - q.min) / (q.max - q.min);
 
   const out = h('output', { class: 'estimate-value', 'data-testid': 'estimate-value', 'aria-live': 'polite' });
@@ -32,6 +37,9 @@ export function mount(container, q, { onSubmit, footer }) {
     'aria-label': t('estimate.aria'),
     'data-testid': 'estimate-slider',
     onInput: () => set(Number(slider.value)),
+    // iOS ignores a tap on the track but still sends a click: set the value under the finger.
+    // Where the platform already moved the thumb, the same x gives the same value.
+    onClick: (e) => { if (!slider.disabled) set(valueAt(e.clientX, slider.getBoundingClientRect())); },
   });
   const pin = h('div', { class: 'range-pin', hidden: true });
   const minus = h('button', { class: 'nudge', type: 'button', 'aria-label': t('estimate.less'), 'data-testid': 'estimate-minus', onClick: () => set(value - q.step) }, icon('minus'));
