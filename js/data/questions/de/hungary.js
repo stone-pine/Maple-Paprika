@@ -11,7 +11,7 @@ export default {
   },
   'hu-003': {
     prompt: 'Wie heißt die Währung Ungarns?',
-    options: ['Złoty', 'Forint', 'Krone', 'Leu'],
+    options: ['Złoty', 'Forint', 'Tschechische Krone', 'Leu'],
     explanation: 'Der Forint wurde 1946 eingeführt, nach der Rekordhyperinflation der vorherigen Währung, des Pengő.',
   },
   'hu-004': {
@@ -55,7 +55,7 @@ export default {
   },
   'hu-012': {
     prompt: 'Wie nennen sich die Ungarn und ihre Sprache selbst auf Ungarisch?',
-    answers: ['Magyar'],
+    answers: ['Magyar', 'Magyaren'],
     explanation: '„Magyar“ ist der ungarische Name für das Volk und die Sprache. Das deutsche Wort „Ungarn“ hat damit nichts zu tun und geht vermutlich auf eine türkische Bezeichnung für die magyarischen Stämme zurück.',
   },
   'hu-013': {
@@ -92,7 +92,7 @@ export default {
     explanation: 'Tokaji Aszú wird aus Trauben hergestellt, die von Edelfäule befallen sind. Die Weinregion Tokaj ist eine UNESCO-Welterbe-Kulturlandschaft.',
   },
   'hu-020': {
-    prompt: 'Bringe diese ungarischen Nobelpreisträger in die Reihenfolge des Jahres, in dem sie den Preis gewannen.',
+    prompt: 'Bringe diese ungarischen Nobelpreisträger nach dem Jahr ihrer Auszeichnung in die richtige Reihenfolge.',
     items: ['Albert Szent-Györgyi', 'Dennis Gabor', 'Imre Kertész', 'Katalin Karikó'],
     orderLabel: 'Das früheste zuerst',
     explanation: 'Szent-Györgyi erhielt den Preis 1937 (Medizin), Gabor 1971 (Physik), Kertész 2002 (Literatur) und Karikó 2023 (Medizin).',
@@ -107,7 +107,7 @@ export default {
     explanation: 'Die drei Goldmedaillen in Folge machten Wasserball zur Mannschaftssportart, für die Ungarn am meisten bekannt ist. Das Land gehört zu den erfolgreichsten Nationen der olympischen Wasserballgeschichte.',
   },
   'hu-023': {
-    prompt: 'Welche Mannschaft besiegte die „Mächtigen Magyaren“ Ungarns im WM-Finale 1954?',
+    prompt: 'Welche Mannschaft besiegte die „Goldene Mannschaft“ Ungarns im WM-Finale 1954?',
     options: ['Brasilien', 'Uruguay', 'Österreich', 'Westdeutschland'],
     explanation: 'Westdeutschland gewann in Bern mit 3:2, das „Wunder von Bern“, nachdem Ungarn bereits 2:0 geführt hatte. Ungarn mit Ferenc Puskás war zuvor jahrelang ungeschlagen gewesen.',
   },
@@ -142,7 +142,7 @@ export default {
   'hu-030': {
     prompt: 'Ordne diese ungarischen Komponisten nach ihrem Geburtsjahr.',
     items: ['Franz Liszt', 'Béla Bartók', 'Zoltán Kodály', 'György Ligeti'],
-    orderLabel: 'Der früher Geborene zuerst',
+    orderLabel: 'Ältester zuerst',
     explanation: 'Liszt wurde 1811 geboren, Bartók 1881, Kodály 1882 und Ligeti 1923. Bartók und Kodály waren befreundet und sammelten gemeinsam Volkslieder.',
   },
   'hu-031': {

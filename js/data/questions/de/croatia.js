@@ -99,7 +99,7 @@ export default {
   'hr-021': {
     prompt: 'Welcher kroatische Nationalpark, seit 1979 UNESCO-Welterbe, ist für seine Terrassenseen und Wasserfälle berühmt?',
     options: ['Plitvicer Seen', 'Krka', 'Paklenica', 'Kornaten'],
-    explanation: 'Die Plitvicer Seen bestehen aus 16 benannten Seen, die durch Wasserfälle verbunden sind und zwischen Grün und Blau changieren. Kalk ablagerndes Moos baut die natürlichen Barrieren auf.',
+    explanation: 'Die Plitvicer Seen bestehen aus 16 benannten Seen, die durch Wasserfälle verbunden sind und zwischen Grün und Blau changieren. Kalk abscheidendes Moos baut die natürlichen Barrieren auf.',
   },
   'hr-022': {
     prompt: 'Ordne jede berühmte, im heutigen Kroatien geborene Persönlichkeit ihrem Fachgebiet zu.',
