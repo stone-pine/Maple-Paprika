@@ -74,6 +74,12 @@ question ID if something is wrong.
 **Fact-check rule:** every fact must be checked against a reliable source before it goes in. Put that
 source in `source`, and write an `explanation` that states the fact correctly. When in doubt, leave the question out.
 
+## Using it on iPhone
+
+iOS keeps Home Screen app storage separate from Safari, so progress made in a Safari tab does not
+carry over to the installed app. Offline play works after the first launch from the Home Screen
+while online (that launch caches the app files).
+
 ## Release
 
 Installed phones keep the cached copy until the service worker changes. **Bump `CACHE` in `sw.js`
