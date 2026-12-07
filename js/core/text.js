@@ -1,5 +1,6 @@
 export function normalize(s) {
   let t = String(s)
+    .normalize('NFKC')
     .toLowerCase()
     .replace(/ß/g, 'ss')
     .replace(/đ/g, 'd')

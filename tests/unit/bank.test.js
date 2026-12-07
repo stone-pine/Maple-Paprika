@@ -40,3 +40,12 @@ test('no duplicate normalized prompts', () => {
     seen.set(k, q.id);
   }
 });
+
+test('typed answers are not so short that they can collapse', () => {
+  for (const q of BANK.filter((x) => x.type === 'type')) {
+    for (const a of q.answers) {
+      const n = normalize(a);
+      assert.ok(n.length >= 3 || /^[0-9 ]+$/.test(n), `${q.id}: answer "${a}" normalizes to "${n}"`);
+    }
+  }
+});

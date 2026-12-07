@@ -31,3 +31,13 @@ test('alternates and empty input', () => {
   assert.equal(matchesTyped('', ['Hungary']), false);
   assert.equal(matchesTyped('   ', ['Hungary']), false);
 });
+
+test('subscript and superscript digits normalize to ASCII digits', () => {
+  assert.equal(normalize('CO₂'), 'co2');
+  assert.equal(normalize('m²'), 'm2');
+  const co2 = ['Carbon dioxide', 'CO2', 'CO₂'];
+  assert.equal(matchesTyped('c', co2), false);
+  assert.equal(matchesTyped('o', co2), false);
+  assert.equal(matchesTyped('CO₂', co2), true);
+  assert.equal(matchesTyped('co2', co2), true);
+});
