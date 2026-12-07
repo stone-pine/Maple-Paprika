@@ -128,3 +128,11 @@ test('germanCoverageProblems: an overlay id with no question in the bank', () =>
   assert.equal(probs.length, 1);
   assert.match(probs[0], /^ca-777: /);
 });
+
+test('germanCoverageProblems: an empty English unit means no German unit', () => {
+  const yearQ = { ...est, unit: '' };
+  const ok = { canada: { 'ca-002': { prompt: 'x', explanation: 'y' } } };
+  assert.deepEqual(germanCoverageProblems([yearQ], ok), []);
+  const extra = { canada: { 'ca-002': { prompt: 'x', explanation: 'y', unit: 'Jahr' } } };
+  assert.match(germanCoverageProblems([yearQ], extra)[0], /^ca-002: unit has no English counterpart/);
+});

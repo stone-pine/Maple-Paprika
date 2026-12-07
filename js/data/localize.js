@@ -72,8 +72,10 @@ export function germanCoverageProblems(bank, overlays) {
     } else if (o.answers !== undefined) err('answers only belong to type questions');
 
     for (const k of ['orderLabel', 'unit']) {
-      if (q[k] !== undefined && !isStr(o[k])) err(`${k} is missing or empty`);
-      else if (q[k] === undefined && o[k] !== undefined) err(`${k} has no English counterpart`);
+      // An empty English value (e.g. unit: '' on year questions) means "none": no German one either.
+      const has = isStr(q[k]);
+      if (has && !isStr(o[k])) err(`${k} is missing or empty`);
+      else if (!has && o[k] !== undefined) err(`${k} has no English counterpart`);
     }
   }
 
