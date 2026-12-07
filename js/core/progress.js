@@ -10,12 +10,28 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 function sanitize(raw) {
   const d = defaults();
   if (!isObj(raw)) return d;
-  if (isObj(raw.topics)) d.topics = raw.topics;
+  if (isObj(raw.topics)) {
+    const num = (v) => (Number.isFinite(v) ? v : 0);
+    for (const [id, t] of Object.entries(raw.topics)) {
+      if (!isObj(t)) continue;
+      d.topics[id] = {
+        bestPct: num(t.bestPct),
+        bestScore: num(t.bestScore),
+        bestLength: num(t.bestLength),
+        answered: num(t.answered),
+        correct: num(t.correct),
+      };
+    }
+  }
   if (Array.isArray(raw.mistakes)) d.mistakes = [...new Set(raw.mistakes.filter((x) => typeof x === 'string'))];
   if (isObj(raw.daily)) {
     d.daily.lastDate = typeof raw.daily.lastDate === 'string' ? raw.daily.lastDate : null;
     d.daily.streak = Number.isFinite(raw.daily.streak) ? raw.daily.streak : 0;
-    d.daily.scores = isObj(raw.daily.scores) ? raw.daily.scores : {};
+    if (isObj(raw.daily.scores)) {
+      for (const [k, v] of Object.entries(raw.daily.scores)) {
+        if (Number.isFinite(v)) d.daily.scores[k] = v;
+      }
+    }
   }
   return d;
 }

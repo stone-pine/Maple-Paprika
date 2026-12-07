@@ -116,6 +116,24 @@ test('throwing storage works in memory', () => {
   assert.doesNotThrow(() => p.reset());
   p.recordAnswer({ id: 'b', topic: 't' }, false);
   assert.deepEqual(p.data().mistakes, ['b']);
+  assert.equal(p.data().topics.t.answered, 1);
+  p.recordDaily('2026-01-01', 5);
+  p.recordDaily('2026-01-02', 6);
+  assert.equal(p.data().daily.streak, 2);
+});
+
+test('malformed nested entries are normalised', () => {
+  const bad = '{"topics":{"canada":5,"croatia":{}},"daily":{"scores":{"2026-01-01":"x"}}}';
+  const p = createProgress(fakeStorage({ [KEY]: bad }));
+  assert.equal(p.data().topics.canada, undefined);
+  assert.deepEqual(p.data().daily.scores, {});
+  assert.doesNotThrow(() => {
+    p.recordAnswer({ id: 'a', topic: 'canada' }, true);
+    p.recordAnswer({ id: 'b', topic: 'croatia' }, false);
+    p.recordRound('croatia', 3, 4, 5);
+  });
+  assert.deepEqual(p.data().topics.canada, { bestPct: 0, bestScore: 0, bestLength: 0, answered: 1, correct: 1 });
+  assert.deepEqual(p.data().topics.croatia, { bestPct: 75, bestScore: 3, bestLength: 5, answered: 1, correct: 0 });
 });
 
 test('no storage argument works in memory', () => {
