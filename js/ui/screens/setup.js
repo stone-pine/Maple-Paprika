@@ -2,9 +2,10 @@
 // chips from countOptions, and two player names for a duel (required, non-empty, different).
 import { h } from '../dom.js';
 import { emblem } from '../art.js';
-import { topBar, topicName, topicsLabel, mixBar, avatar } from '../parts.js';
+import { topBar, topicName, topicsLabel, mixBar, avatar, difficultyLabel } from '../parts.js';
 import { TOPICS, MIXED } from '../../core/topics.js';
 import { countOptions } from '../../core/select.js';
+import { t, tn } from '../../i18n.js';
 
 function mixOf(bank, id) {
   const c = { easy: 0, medium: 0, hard: 0 };
@@ -23,13 +24,13 @@ export function render(app, { mode }) {
     type: 'text',
     value: prefs.names?.[i] ?? '',
     maxlength: '16',
-    placeholder: `Player ${i + 1}`,
+    placeholder: t('setup.player', { n: i + 1 }),
     autocomplete: 'off',
     autocorrect: 'off',
     autocapitalize: 'words',
     spellcheck: 'false',
     enterkeyhint: i === 0 ? 'next' : 'done',
-    'aria-label': `Player ${i + 1} name`,
+    'aria-label': t('setup.playerName', { n: i + 1 }),
     'data-testid': i === 0 ? 'name-a' : 'name-b',
     onInput: () => { prefs.names[i] = nameInputs[i].value; update(); },
     onKeydown: (e) => {
@@ -45,26 +46,26 @@ export function render(app, { mode }) {
   }
   function namesProblem() {
     const [a, b] = names();
-    if (!a || !b) return 'Enter both names to start.';
-    if (a.toLocaleLowerCase() === b.toLocaleLowerCase()) return 'Use two different names.';
+    if (!a || !b) return t('setup.errBoth');
+    if (a.toLocaleLowerCase() === b.toLocaleLowerCase()) return t('setup.errSame');
     return '';
   }
 
   // --- topics ---
   // prefs.topics is an array of topic ids in TOPICS order; it is never empty.
-  const allIds = TOPICS.map((t) => t.id);
+  const allIds = TOPICS.map((x) => x.id);
   const isAll = () => prefs.topics.length === allIds.length;
   function toggle(id) {
     if (id === MIXED) {
       prefs.topics = isAll() ? [allIds[0]] : allIds.slice();
     } else if (prefs.topics.includes(id)) {
-      if (prefs.topics.length > 1) prefs.topics = prefs.topics.filter((t) => t !== id);
+      if (prefs.topics.length > 1) prefs.topics = prefs.topics.filter((x) => x !== id);
     } else {
-      prefs.topics = allIds.filter((t) => t === id || prefs.topics.includes(t));
+      prefs.topics = allIds.filter((x) => x === id || prefs.topics.includes(x));
     }
   }
   const pressed = (id) => (id === MIXED ? isAll() : prefs.topics.includes(id));
-  const ids = [MIXED, ...TOPICS.map((t) => t.id)];
+  const ids = [MIXED, ...TOPICS.map((x) => x.id)];
   const tiles = ids.map((id) => {
     const mix = mixOf(app.bank, id);
     const total = mix.easy + mix.medium + mix.hard;
@@ -78,12 +79,12 @@ export function render(app, { mode }) {
     },
     h('span', { class: 'topic-head' },
       emblem(id, 36),
-      h('span', { class: 'topic-name' }, id === MIXED ? 'All topics' : topicName(id))),
-    h('span', { class: 'topic-meta' }, h('span', { class: 'small' }, `${total} questions`), mixBar(mix)));
+      h('span', { class: 'topic-name' }, id === MIXED ? t('topics.all') : topicName(id))),
+    h('span', { class: 'topic-meta' }, h('span', { class: 'small' }, tn('setup.questionCount', total)), mixBar(mix)));
   });
 
   // --- counts ---
-  const counts = h('div', { class: 'row counts', role: 'group', 'aria-label': 'Number of questions' });
+  const counts = h('div', { class: 'row counts', role: 'group', 'aria-label': t('setup.countAria') });
   function fixCount() {
     const opts = countOptions(app.bank, prefs.topics);
     if (!opts.includes(prefs.count)) prefs.count = opts.filter((n) => n <= prefs.count).pop() ?? opts[0];
@@ -106,13 +107,15 @@ export function render(app, { mode }) {
       if (duel && namesProblem()) return update(true);
       app.start({ mode, topics: prefs.topics.slice(), count: prefs.count, players: duel ? names() : undefined });
     },
-  }, duel ? 'Start duel' : 'Start round');
+  }, duel ? t('setup.startDuel') : t('setup.startRound'));
   const summary = h('p', { class: 'small center setup-summary' });
 
   function update(showErrors = false) {
-    tiles.forEach((t, i) => t.setAttribute('aria-pressed', String(pressed(ids[i]))));
+    tiles.forEach((tile, i) => tile.setAttribute('aria-pressed', String(pressed(ids[i]))));
     renderCounts();
-    summary.textContent = `${prefs.count} questions from ${isAll() ? 'all topics' : topicsLabel(prefs.topics)}`;
+    summary.textContent = isAll()
+      ? tn('setup.summaryAll', prefs.count)
+      : tn('setup.summary', prefs.count, { topics: topicsLabel(prefs.topics) });
     if (duel) {
       const problem = namesProblem();
       const [a, b] = names();
@@ -127,10 +130,10 @@ export function render(app, { mode }) {
   update();
 
   return h('section', { class: 'screen setup' },
-    topBar(duel ? 'Duel' : 'Solo', () => app.go('home')),
+    topBar(duel ? t('mode.duel') : t('mode.solo'), () => app.go('home')),
     duel ? h('div', { class: 'section' },
-      h('h2', { class: 'section-title' }, 'Players'),
-      h('p', { class: 'small' }, 'Take turns on this phone. Each player answers every question.'),
+      h('h2', { class: 'section-title' }, t('setup.players')),
+      h('p', { class: 'small' }, t('setup.playersSub')),
       h('div', { class: 'stack names', style: '--gap: 10px' },
         h('label', { class: 'name-field' }, avatars[0], nameInputs[0]),
         h('label', { class: 'name-field' }, avatars[1], nameInputs[1]),
@@ -138,13 +141,14 @@ export function render(app, { mode }) {
       nameError,
     ) : null,
     h('div', { class: 'section' },
-      h('h2', { class: 'section-title' }, 'Topics'),
+      h('h2', { class: 'section-title' }, t('common.topics')),
       h('div', { class: 'topic-grid' }, tiles),
       h('p', { class: 'small mix-legend' },
-        h('span', { class: 'dot mix-easy' }), 'Easy', h('span', { class: 'dot mix-medium' }), 'Medium', h('span', { class: 'dot mix-hard' }), 'Hard'),
+        h('span', { class: 'dot mix-easy' }), difficultyLabel('easy'), h('span', { class: 'dot mix-medium' }), difficultyLabel('medium'),
+        h('span', { class: 'dot mix-hard' }), difficultyLabel('hard')),
     ),
     h('div', { class: 'section' },
-      h('h2', { class: 'section-title' }, 'Questions'),
+      h('h2', { class: 'section-title' }, t('common.questions')),
       counts,
     ),
     h('div', { class: 'grow' }),

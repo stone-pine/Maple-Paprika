@@ -1,10 +1,11 @@
 // Helpers shared by the question-type views.
 import { h } from '../dom.js';
 import { icon } from '../art.js';
+import { t } from '../../i18n.js';
 
 // The Submit button lives in the screen's sticky footer when one is given (thumb reach),
 // otherwise at the end of the view.
-export function submitButton(container, footer, onClick, label = 'Submit') {
+export function submitButton(container, footer, onClick, label = t('type.submit')) {
   const btn = h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'submit', onClick }, label);
   (footer || container).append(btn);
   return btn;

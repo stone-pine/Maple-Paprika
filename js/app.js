@@ -1,8 +1,12 @@
 // Wires the screens to the core logic and to localStorage.
 // State: { progress, game, screen }. Every change goes through render().
 // ?seed=<n> fixes the random seed (question picks and shuffles) for end-to-end tests.
+// Language: initLang picks it before the first render (stored mp.lang, else the browser);
+// a round's questions are localized once at start, so the language never changes mid-game.
 import { clear, settle } from './ui/dom.js';
-import { BANK } from './data/index.js';
+import { BANK, DE } from './data/index.js';
+import { localizeQuestion } from './data/localize.js';
+import { initLang, setLang, getLang } from './i18n.js';
 import { createRng } from './core/rng.js';
 import { TOPICS, MIXED } from './core/topics.js';
 import { localDateKey, roundKey, pickQuestions, dailyQuestions, reviewQuestions } from './core/select.js';
@@ -24,6 +28,8 @@ function storage() {
     return null; // blocked storage: progress lives in memory
   }
 }
+
+initLang(storage(), window.navigator);
 
 const seedParam = new URLSearchParams(location.search).get('seed');
 const seed = seedParam !== null && seedParam.trim() !== '' && Number.isFinite(Number(seedParam))
@@ -61,6 +67,12 @@ const app = {
     return BANK.filter((q) => ids.has(q.id)).length;
   },
 
+  // Switch the UI language (home screen only) and re-render.
+  setLang(lang) {
+    setLang(lang);
+    render();
+  },
+
   go(screen, params = {}) {
     state.screen = screen;
     state.params = params;
@@ -86,6 +98,10 @@ const app = {
       topics = MIXED;
     }
     if (questions.length === 0) return app.go('home');
+    // Screens and scoring both see the localized question; ids, answer indices and numbers
+    // are unchanged, so progress, mistakes and the daily stay keyed by id.
+    const lang = getLang();
+    questions = questions.map((q) => localizeQuestion(q, lang, DE));
     state.game = game.createGame({ mode, topics, roundKey: roundKey(topics), questions, players: config.players });
     state.round = { config, dateKey, finished: false };
     state.screen = 'play';

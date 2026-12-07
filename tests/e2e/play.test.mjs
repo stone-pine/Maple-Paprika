@@ -250,3 +250,60 @@ test('multi-topic: Canada + Food gives only those questions, toggles behave, no 
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
+
+test('language: DE switch translates the UI and persists; questions without a German overlay stay English', async () => {
+  const { context, page, errors } = await fresh();
+  try {
+    await page.goto(`${env.base}?seed=1`);
+    const htmlLang = () => page.evaluate(() => document.documentElement.lang);
+    assert.equal(await htmlLang(), 'en', 'en-US browser starts in English');
+    assert.equal(await tid(page, 'lang-en').getAttribute('aria-pressed'), 'true');
+    assert.match(await tid(page, 'mode-duel').textContent(), /Duel/);
+
+    await tid(page, 'lang-de').click();
+    assert.equal(await tid(page, 'lang-de').getAttribute('aria-pressed'), 'true');
+    assert.equal(await tid(page, 'lang-en').getAttribute('aria-pressed'), 'false');
+    assert.match(await tid(page, 'mode-duel').textContent(), /Duell/);
+    assert.match(await tid(page, 'mode-daily').textContent(), /Tagesquiz/);
+    assert.equal(await htmlLang(), 'de');
+
+    await page.reload();
+    assert.match(await tid(page, 'mode-duel').textContent(), /Duell/, 'German survives a reload');
+    assert.equal(await htmlLang(), 'de');
+    assert.equal(await page.evaluate(() => localStorage.getItem('mp.lang')), 'de');
+
+    await tid(page, 'mode-solo').click();
+    assert.equal(await tid(page, 'start').textContent(), 'Runde starten');
+    await selectTopics(page, ['canada']);
+    assert.match(await page.locator('.setup-summary').textContent(), /Fragen aus Kanada/);
+    await tid(page, 'count-5').click();
+    await tid(page, 'start').click();
+    for (let i = 1; i <= 5; i++) {
+      await tid(page, 'answer-view').waitFor();
+      const q = await currentQuestion(page);
+      assert.equal(await page.locator('.prompt').textContent(), q.prompt, 'empty overlay: English prompt');
+      const { correct } = await answerSolo(page, true);
+      assert.equal(correct, true);
+      assert.match(await tid(page, 'feedback').textContent(), /Richtig!|Knapp dran/);
+      await nextOrResults(page, i === 5);
+    }
+    assert.match(await page.locator('.results .title').textContent(), /Runde geschafft/);
+    await tid(page, 'home').click();
+    await tid(page, 'lang-en').click();
+    assert.match(await tid(page, 'mode-duel').textContent(), /Duel/);
+    assert.doesNotMatch(await tid(page, 'mode-duel').textContent(), /Duell/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('language: a German browser starts in German', async () => {
+  const context = await env.browser.newContext({ locale: 'de-DE', viewport: { width: 393, height: 852 } });
+  await context.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  try {
+    const page = await context.newPage();
+    await page.goto(`${env.base}?seed=1`);
+    assert.equal(await page.evaluate(() => document.documentElement.lang), 'de');
+    assert.equal(await tid(page, 'lang-de').getAttribute('aria-pressed'), 'true');
+    assert.match(await tid(page, 'mode-duel').textContent(), /Duell/);
+  } finally { await context.close(); }
+});

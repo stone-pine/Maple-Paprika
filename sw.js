@@ -5,7 +5,7 @@ const CACHE = 'maple-paprika-v4';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './icons/logo.svg', './icons/icon-180.png', './icons/icon-512.png',
-  './js/app.js', './js/ui/dom.js', './js/ui/art.js', './js/ui/parts.js', './js/ui/sheet.js',
+  './js/app.js', './js/i18n.js', './js/ui/dom.js', './js/ui/art.js', './js/ui/parts.js', './js/ui/sheet.js',
   './js/ui/screens/home.js', './js/ui/screens/setup.js', './js/ui/screens/quiz.js',
   './js/ui/screens/handoff.js', './js/ui/screens/reveal.js', './js/ui/screens/results.js',
   './js/ui/screens/stats.js',
@@ -14,11 +14,15 @@ const FILES = [
   './js/core/describe.js', './js/core/game.js', './js/core/progress.js', './js/core/rng.js',
   './js/core/scoring.js', './js/core/select.js', './js/core/text.js', './js/core/topics.js',
   './js/core/validate.js',
-  './js/data/index.js',
+  './js/data/index.js', './js/data/localize.js',
   './js/data/questions/canada.js', './js/data/questions/germany.js',
   './js/data/questions/croatia.js', './js/data/questions/hungary.js',
   './js/data/questions/world.js', './js/data/questions/science.js',
   './js/data/questions/history.js', './js/data/questions/food.js',
+  './js/data/questions/de/canada.js', './js/data/questions/de/germany.js',
+  './js/data/questions/de/croatia.js', './js/data/questions/de/hungary.js',
+  './js/data/questions/de/world.js', './js/data/questions/de/science.js',
+  './js/data/questions/de/history.js', './js/data/questions/de/food.js',
 ];
 
 // Must match the stylesheet link in index.html.

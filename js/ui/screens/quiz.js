@@ -14,29 +14,21 @@ import * as estimate from '../types/estimate.js';
 import * as order from '../types/order.js';
 import * as match from '../types/match.js';
 import * as typed from '../types/type.js';
+import { t, getLang } from '../../i18n.js';
 
 const VIEWS = { mc, tf, estimate, order, match, type: typed };
 
-const HINTS = {
-  mc: 'Pick one answer',
-  tf: 'Tap True or False',
-  estimate: 'Slide to your best guess',
-  order: 'Drag the handles or use the arrows',
-  match: 'Tap an item, then its partner',
-  type: 'Type your answer',
-};
-
 export function quitButton(app) {
-  return iconButton('close', 'Leave round', () => {
+  return iconButton('close', t('quit.leave'), () => {
     const g = app.game;
     confirmSheet({
-      title: g.mode === 'duel' ? 'End this duel?' : 'Leave this round?',
+      title: g.mode === 'duel' ? t('quit.titleDuel') : t('quit.title'),
       body: g.mode === 'duel'
-        ? 'The duel ends here without a winner.'
+        ? t('quit.bodyDuel')
         : g.mode === 'daily'
-          ? 'Today’s challenge stays open, so you can start it again later.'
-          : 'Answers you already gave still count toward your stats.',
-      confirmLabel: g.mode === 'duel' ? 'End duel' : 'Leave round',
+          ? t('quit.bodyDaily')
+          : t('quit.body'),
+      confirmLabel: g.mode === 'duel' ? t('quit.endDuel') : t('quit.leave'),
       danger: true,
       testid: 'quit',
       onConfirm: () => app.quit(),
@@ -53,7 +45,7 @@ export function quizHeader(app) {
     h('div', {
       class: 'progress grow',
       role: 'progressbar',
-      'aria-label': 'Round progress',
+      'aria-label': t('quiz.progress'),
       'aria-valuemin': '0',
       'aria-valuemax': String(total),
       'aria-valuenow': String(n),
@@ -92,22 +84,22 @@ export function render(app) {
   function showResult(res) {
     const tone = res.correct ? 'correct' : res.points > 0 ? 'close' : 'wrong';
     const title = res.correct
-      ? (res.fraction < 0.999 ? 'Close enough!' : 'Correct!')
-      : res.points > 0 ? 'Partly right' : 'Not quite';
+      ? (res.fraction < 0.999 ? t('quiz.closeEnough') : t('quiz.correct'))
+      : res.points > 0 ? t('quiz.partly') : t('quiz.wrong');
     const showAnswer = !res.correct && (q.type === 'order' || q.type === 'match');
     const card = h('div', { class: `result result-${tone}` },
       h('p', { class: `feedback ${res.correct ? 'correct' : 'wrong'}`, 'data-testid': 'feedback', 'data-correct': String(res.correct) },
         h('span', { class: 'feedback-icon' }, icon(res.correct ? 'check' : res.points > 0 ? 'minus' : 'cross', 20)),
         h('span', { class: 'grow' }, title),
         h('span', { class: 'points' }, `+${res.points}`)),
-      showAnswer ? h('p', { class: 'result-answer' }, h('span', { class: 'small' }, 'Answer'), describeAnswer(q)) : null,
+      showAnswer ? h('p', { class: 'result-answer' }, h('span', { class: 'small' }, t('common.answer')), describeAnswer(q, getLang())) : null,
       h('p', { class: 'explanation', 'data-testid': 'explanation' }, q.explanation),
     );
     after.append(card);
     settle(footer); // Next appears where Submit was: ignore the rest of a double-tap
     footer.replaceChildren(h('button', {
       class: 'btn btn-primary', type: 'button', 'data-testid': 'next', onClick: () => app.next(),
-    }, last ? 'See results' : 'Next question'));
+    }, last ? t('quiz.seeResults') : t('quiz.next')));
     progress.style.setProperty('--p', (g.index + 1) / g.questions.length);
     requestAnimationFrame(() => card.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }));
   }
@@ -121,7 +113,7 @@ export function render(app) {
       badge(q.difficulty),
     ),
     h('h2', { class: 'prompt' }, q.prompt),
-    h('p', { class: 'hint small' }, HINTS[q.type]),
+    h('p', { class: 'hint small' }, t(`hint.${q.type}`)),
     container,
     after,
     h('div', { class: 'grow' }),

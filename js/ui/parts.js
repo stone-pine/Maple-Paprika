@@ -2,22 +2,25 @@
 import { h } from './dom.js';
 import { icon, emblem } from './art.js';
 import { TOPICS, topicById, MIXED } from '../core/topics.js';
+import { t, getLang } from '../i18n.js';
 
-export const DIFFICULTY_LABEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+export const difficultyLabel = (d) => t(`difficulty.${d}`);
 
+// Topic names come from the UI dictionary (topic.<id>); topics.js keeps the English name.
 export function topicName(id) {
-  return id === MIXED ? 'Mixed' : topicById(id)?.name ?? id;
+  if (id !== MIXED && !topicById(id)) return id;
+  return t(`topic.${id}`);
 }
 
 // Label for a set of topics: one or two are named, more are counted, all is "All topics".
 export function topicsLabel(topics) {
-  if (topics === MIXED || topics.length >= TOPICS.length) return 'All topics';
+  if (topics === MIXED || topics.length >= TOPICS.length) return t('topics.all');
   if (topics.length <= 2) return topics.map(topicName).join(', ');
-  return `${topics.length} topics`;
+  return t('topics.count', { n: topics.length });
 }
 
 export function badge(difficulty) {
-  return h('span', { class: `badge badge-${difficulty}` }, DIFFICULTY_LABEL[difficulty]);
+  return h('span', { class: `badge badge-${difficulty}` }, difficultyLabel(difficulty));
 }
 
 export function iconButton(name, label, onClick, attrs = {}) {
@@ -27,7 +30,7 @@ export function iconButton(name, label, onClick, attrs = {}) {
 // Top bar for secondary screens: back button + title.
 export function topBar(title, onBack) {
   return h('header', { class: 'topbar' },
-    iconButton('back', 'Back', onBack, { 'data-testid': 'back' }),
+    iconButton('back', t('common.back'), onBack, { 'data-testid': 'back' }),
     h('h1', { class: 'title' }, title),
   );
 }
@@ -51,14 +54,18 @@ export function mixBar(counts) {
   return h('span', {
     class: 'mix',
     role: 'img',
-    'aria-label': `${counts.easy} easy, ${counts.medium} medium, ${counts.hard} hard`,
+    'aria-label': t('mix.aria', counts),
   },
   h('span', { class: 'mix-easy', style: `flex-grow:${counts.easy / total}` }),
   h('span', { class: 'mix-medium', style: `flex-grow:${counts.medium / total}` }),
   h('span', { class: 'mix-hard', style: `flex-grow:${counts.hard / total}` }));
 }
 
-export const fmt = (n) => Number(n).toLocaleString('en-US');
+// Scores and counts: always grouped ("1,250" / "1.250").
+export const fmt = (n) => Number(n).toLocaleString(getLang() === 'de' ? 'de-DE' : 'en-US');
+
+// Locale for dates and numbers in the current UI language.
+export const locale = () => (getLang() === 'de' ? 'de-DE' : 'en-GB');
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

@@ -2,6 +2,7 @@
 import { h } from '../dom.js';
 import { icon } from '../art.js';
 import { lockAll, mark } from './shared.js';
+import { t as tr } from '../../i18n.js';
 
 export function mount(container, q, { onSubmit }) {
   let chosen = null;
@@ -16,7 +17,7 @@ export function mount(container, q, { onSubmit }) {
       lockAll(row);
       onSubmit(value);
     },
-  }, h('span', { class: 'tf-glyph', 'aria-hidden': 'true' }, icon(value ? 'check' : 'cross', 28)), h('span', null, value ? 'True' : 'False'));
+  }, h('span', { class: 'tf-glyph', 'aria-hidden': 'true' }, icon(value ? 'check' : 'cross', 28)), h('span', null, tr(value ? 'answer.true' : 'answer.false')));
   const t = make(true);
   const f = make(false);
   const row = h('div', { class: 'tf-row' }, t, f);

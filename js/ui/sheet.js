@@ -1,7 +1,8 @@
 // In-app confirm sheet (never window.confirm: it blocks automation and looks like a web page).
 import { h, settle } from './dom.js';
+import { t } from '../i18n.js';
 
-export function confirmSheet({ title, body, confirmLabel, cancelLabel = 'Cancel', danger = false, testid = 'sheet', onConfirm }) {
+export function confirmSheet({ title, body, confirmLabel, cancelLabel = t('common.cancel'), danger = false, testid = 'sheet', onConfirm }) {
   const host = document.getElementById('app');
   const prevFocus = document.activeElement;
 

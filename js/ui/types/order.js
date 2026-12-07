@@ -4,6 +4,7 @@ import { h } from '../dom.js';
 import { icon } from '../art.js';
 import { shuffle } from '../../core/rng.js';
 import { submitButton, mark } from './shared.js';
+import { t } from '../../i18n.js';
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const same = (a, b) => a.every((x, i) => x === b[i]);
@@ -18,7 +19,7 @@ function initialOrder(items, rng) {
 export function mount(container, q, { onSubmit, rng = Math.random, footer }) {
   let order = initialOrder(q.items, rng);
   let locked = false;
-  const list = h('ol', { class: 'order-list', 'aria-label': q.orderLabel || 'Order' });
+  const list = h('ol', { class: 'order-list', 'aria-label': q.orderLabel || t('order.aria') });
 
   function rows() {
     return [...list.children];
@@ -52,12 +53,12 @@ export function mount(container, q, { onSubmit, rng = Math.random, footer }) {
 
   function row(text, i) {
     const up = h('button', {
-      class: 'order-btn', type: 'button', 'aria-label': `Move ${text} up`, 'data-testid': `order-up-${i}`,
+      class: 'order-btn', type: 'button', 'aria-label': t('order.up', { item: text }), 'data-testid': `order-up-${i}`,
       'data-focus-key': `up|${text}`, disabled: i === 0,
       onClick: () => { move(i, i - 1); render(`up|${text}`); },
     }, icon('up', 22));
     const down = h('button', {
-      class: 'order-btn', type: 'button', 'aria-label': `Move ${text} down`, 'data-testid': `order-down-${i}`,
+      class: 'order-btn', type: 'button', 'aria-label': t('order.down', { item: text }), 'data-testid': `order-down-${i}`,
       'data-focus-key': `down|${text}`, disabled: i === order.length - 1,
       onClick: () => { move(i, i + 1); render(`down|${text}`); },
     }, icon('down', 22));
@@ -136,7 +137,7 @@ export function mount(container, q, { onSubmit, rng = Math.random, footer }) {
       rows().forEach((r, i) => {
         const ok = order[i] === q.items[i];
         r.classList.add(ok ? 'is-right' : 'is-wrong');
-        if (!ok) r.querySelector('.order-text').append(h('span', { class: 'order-fix' }, `Goes at ${q.items.indexOf(order[i]) + 1}`));
+        if (!ok) r.querySelector('.order-text').append(h('span', { class: 'order-fix' }, t('order.fix', { n: q.items.indexOf(order[i]) + 1 })));
         r.append(mark(ok));
       });
     },

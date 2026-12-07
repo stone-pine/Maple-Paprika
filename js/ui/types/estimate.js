@@ -4,6 +4,7 @@ import { h } from '../dom.js';
 import { icon } from '../art.js';
 import { formatNumber } from '../../core/describe.js';
 import { submitButton, lockAll } from './shared.js';
+import { t, getLang } from '../../i18n.js';
 
 function decimals(step) {
   const s = String(step);
@@ -11,6 +12,8 @@ function decimals(step) {
 }
 
 export function mount(container, q, { onSubmit, footer }) {
+  const lang = getLang();
+  const num = (n) => formatNumber(n, lang);
   const dp = decimals(q.step);
   const snap = (v) => {
     const n = Math.round((v - q.min) / q.step) * q.step + q.min;
@@ -26,16 +29,16 @@ export function mount(container, q, { onSubmit, footer }) {
     min: q.min,
     max: q.max,
     step: q.step,
-    'aria-label': 'Your estimate',
+    'aria-label': t('estimate.aria'),
     'data-testid': 'estimate-slider',
     onInput: () => set(Number(slider.value)),
   });
   const pin = h('div', { class: 'range-pin', hidden: true });
-  const minus = h('button', { class: 'nudge', type: 'button', 'aria-label': 'Less', 'data-testid': 'estimate-minus', onClick: () => set(value - q.step) }, icon('minus'));
-  const plus = h('button', { class: 'nudge', type: 'button', 'aria-label': 'More', 'data-testid': 'estimate-plus', onClick: () => set(value + q.step) }, icon('plus'));
-  const text = (n) => (q.unit ? `${formatNumber(n)} ${q.unit}` : formatNumber(n));
+  const minus = h('button', { class: 'nudge', type: 'button', 'aria-label': t('estimate.less'), 'data-testid': 'estimate-minus', onClick: () => set(value - q.step) }, icon('minus'));
+  const plus = h('button', { class: 'nudge', type: 'button', 'aria-label': t('estimate.more'), 'data-testid': 'estimate-plus', onClick: () => set(value + q.step) }, icon('plus'));
+  const text = (n) => (q.unit ? `${num(n)} ${q.unit}` : num(n));
   // Big number with a smaller unit after it.
-  const big = (n) => [h('span', { class: 'est-num' }, formatNumber(n)), q.unit ? h('span', { class: 'est-unit' }, q.unit) : null];
+  const big = (n) => [h('span', { class: 'est-num' }, num(n)), q.unit ? h('span', { class: 'est-unit' }, q.unit) : null];
   const scale = h('div', { class: 'range-scale small' }, h('span', null, text(q.min)), h('span', null, text(q.max)));
   const result = h('div', { class: 'estimate-result', hidden: true });
 
@@ -60,7 +63,7 @@ export function mount(container, q, { onSubmit, footer }) {
     lockAll(view);
     submit.disabled = true;
     onSubmit(value);
-  }, 'Lock in guess');
+  }, t('estimate.lock'));
 
   return {
     showFeedback(res) {
@@ -68,8 +71,8 @@ export function mount(container, q, { onSubmit, footer }) {
       pin.hidden = false;
       view.classList.add(res.correct ? 'is-right' : res.points > 0 ? 'is-close' : 'is-wrong');
       result.append(
-        h('div', null, h('span', { class: 'small' }, 'Your guess'), h('strong', null, big(value))),
-        h('div', { class: 'est-answer' }, h('span', { class: 'small' }, 'Answer'), h('strong', null, big(q.answer))),
+        h('div', null, h('span', { class: 'small' }, t('estimate.yours')), h('strong', null, big(value))),
+        h('div', { class: 'est-answer' }, h('span', { class: 'small' }, t('common.answer')), h('strong', null, big(q.answer))),
       );
       result.hidden = false;
     },

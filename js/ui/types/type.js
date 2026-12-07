@@ -2,6 +2,7 @@
 import { h } from '../dom.js';
 import { describeAnswer } from '../../core/describe.js';
 import { submitButton } from './shared.js';
+import { t, getLang } from '../../i18n.js';
 
 export function mount(container, q, { onSubmit, footer }) {
   let sent = false;
@@ -15,8 +16,8 @@ export function mount(container, q, { onSubmit, footer }) {
     spellcheck: 'false',
     enterkeyhint: 'done',
     maxlength: '60',
-    placeholder: 'Your answer',
-    'aria-label': 'Your answer',
+    placeholder: t('typed.placeholder'),
+    'aria-label': t('typed.placeholder'),
     'data-testid': 'type-input',
     onInput: () => { submit.disabled = !input.value.trim(); },
     onKeydown: (e) => {
@@ -25,7 +26,7 @@ export function mount(container, q, { onSubmit, footer }) {
       send();
     },
   });
-  const note = h('p', { class: 'small type-note' }, 'Spelling can be a little off. Accents are optional.');
+  const note = h('p', { class: 'small type-note' }, t('typed.note'));
   const view = h('div', { class: 'type-view' }, input, note);
   container.append(view);
 
@@ -44,7 +45,7 @@ export function mount(container, q, { onSubmit, footer }) {
   return {
     showFeedback(res) {
       view.classList.add(res.correct ? 'is-right' : 'is-wrong');
-      note.replaceChildren(res.correct ? 'Accepted answer: ' : 'Answer: ', h('strong', null, describeAnswer(q)));
+      note.replaceChildren(res.correct ? t('typed.accepted') : t('typed.answer'), h('strong', null, describeAnswer(q, getLang())));
     },
   };
 }

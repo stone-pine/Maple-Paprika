@@ -39,6 +39,7 @@
  *   .btn-primary              maple red main action   .btn-ghost  text-only button
  *   .btn-sm                   compact variant (44px, still a full tap target)
  *   .chip                     selectable pill (44px tap target). Selected: aria-pressed="true" or .selected
+ *   .lang-switch / .lang-btn  EN | DE segmented control on home (aria-pressed marks the language)
  *   .badge                    small label pill; .badge-easy / .badge-medium / .badge-hard
  *   .progress                 progress track; set style="--p: 0.4" (0..1) on it; add role="progressbar"
  *   .option                   answer button for quiz options. States: .selected, .correct (green + pop),
@@ -454,6 +455,28 @@ input, textarea { font: inherit; color: inherit; -webkit-user-select: text; user
 .home-head .logo { width: 68px; height: 68px; border-radius: 17px; animation: mp-arrive 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 .home-head .wordmark { font-size: 34px; }
 
+/* EN | DE segmented control, top right of the home header. Selected: aria-pressed="true". */
+.lang-switch {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-left: auto;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.lang-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  color: var(--muted);
+  font: 700 14px/1 var(--ui);
+  letter-spacing: 0.04em;
+  transition: background-color 120ms, color 120ms;
+}
+.lang-btn[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+
 .daily {
   position: relative;
   display: flex;
@@ -580,7 +603,7 @@ input, textarea { font: inherit; color: inherit; -webkit-user-select: text; user
 .field-error { min-height: 18px; color: var(--wrong-deep); font-weight: 600; }
 .field-error:empty { display: none; }
 
-.topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.topic-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .topic-tile {
   position: relative;
   display: flex;
@@ -611,7 +634,8 @@ input, textarea { font: inherit; color: inherit; -webkit-user-select: text; user
 .topic-mixed .topic-head { flex: 1; }
 .topic-mixed .topic-meta { width: 150px; margin-right: 30px; flex-direction: column; align-items: flex-start; gap: 6px; }
 .topic-head { display: flex; align-items: center; gap: 10px; padding-right: 22px; }
-.topic-name { font: 700 15px/1.2 var(--ui); }
+.topic-name { font: 700 15px/1.2 var(--ui); min-width: 0; overflow-wrap: anywhere; hyphens: auto; } /* long German words ("Wissenschaft") */
+:lang(de) .topic-name { font-size: 14px; letter-spacing: -0.01em; }
 .topic-meta { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: auto; }
 .topic-meta .small { flex: none; }
 .topic-mixed .topic-meta { margin-top: 0; }

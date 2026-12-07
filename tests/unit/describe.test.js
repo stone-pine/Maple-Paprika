@@ -51,3 +51,22 @@ test('estimate years and small numbers have no separator', () => {
   assert.equal(describeAnswer(km), '5959 km');
   assert.equal(describeResponse(km, 10000), '10,000 km');
 });
+test('German number format: "." thousands from 10 000, "," decimals', () => {
+  assert.equal(formatNumber(12345, 'de'), '12.345');
+  assert.equal(formatNumber(9984670, 'de'), '9.984.670');
+  assert.equal(formatNumber(2.5, 'de'), '2,5');
+  assert.equal(formatNumber(1867, 'de'), '1867');
+  assert.equal(formatNumber(-12000, 'de'), '-12.000');
+  assert.equal(formatNumber(2.5, 'en'), '2.5');
+  assert.equal(describeAnswer(est, 'de'), '9.984.670 km²');
+  assert.equal(describeResponse({ ...est, unit: 'm' }, 2.5, 'de'), '2,5 m');
+});
+test('German true/false and no answer', () => {
+  assert.equal(describeAnswer(tf, 'de'), 'Richtig');
+  assert.equal(describeAnswer({ type: 'tf', answer: false }, 'de'), 'Falsch');
+  assert.equal(describeResponse(tf, true, 'de'), 'Richtig');
+  assert.equal(describeResponse(tf, false, 'de'), 'Falsch');
+  assert.equal(describeResponse(mc, null, 'de'), 'Keine Antwort');
+  assert.equal(describeResponse(mc, 9, 'de'), 'Keine Antwort');
+  assert.equal(describeAnswer(mc, 'de'), 'C');
+});

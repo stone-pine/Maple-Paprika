@@ -4,6 +4,7 @@
 import { h } from '../dom.js';
 import { shuffle } from '../../core/rng.js';
 import { submitButton, mark } from './shared.js';
+import { t } from '../../i18n.js';
 
 export function mount(container, q, { onSubmit, rng = Math.random, footer }) {
   const lefts = q.pairs.map(([l]) => l);
@@ -32,7 +33,7 @@ export function mount(container, q, { onSubmit, rng = Math.random, footer }) {
       const r = side === 'right' ? value : selected.value;
       const used = new Set(tone.values());
       pairs.set(l, r);
-      tone.set(l, [0, 1, 2, 3, 4].find((t) => !used.has(t)));
+      tone.set(l, [0, 1, 2, 3, 4].find((slot) => !used.has(slot)));
       selected = null;
     }
     paint();
@@ -58,20 +59,20 @@ export function mount(container, q, { onSubmit, rng = Math.random, footer }) {
       b.querySelector('.match-tag').textContent = l !== undefined ? String(lefts.indexOf(l) + 1) : '';
       b.setAttribute('aria-pressed', String(Boolean(isSel)));
       b.setAttribute('aria-label', l !== undefined
-        ? `${value}, paired with ${side === 'left' ? pairs.get(value) : l}. Tap to undo.`
+        ? t('match.pairedAria', { value, other: side === 'left' ? pairs.get(value) : l })
         : value);
     };
     leftBtns.forEach((b, i) => style(b, 'left', lefts[i]));
     rightBtns.forEach((b, i) => style(b, 'right', rights[i]));
     submit.disabled = locked || pairs.size !== lefts.length;
-    status.textContent = `${pairs.size} of ${lefts.length} paired`;
+    status.textContent = t('match.status', { n: pairs.size, total: lefts.length });
   }
 
   const status = h('p', { class: 'small match-status', 'aria-live': 'polite' });
   const view = h('div', { class: 'match' },
     h('div', { class: 'match-cols' },
-      h('div', { class: 'stack match-col', role: 'group', 'aria-label': 'Left items' }, leftBtns),
-      h('div', { class: 'stack match-col', role: 'group', 'aria-label': 'Right items' }, rightBtns),
+      h('div', { class: 'stack match-col', role: 'group', 'aria-label': t('match.left') }, leftBtns),
+      h('div', { class: 'stack match-col', role: 'group', 'aria-label': t('match.right') }, rightBtns),
     ),
     status,
   );
@@ -93,7 +94,7 @@ export function mount(container, q, { onSubmit, rng = Math.random, footer }) {
         const ok = pairs.get(l) === truth.get(l);
         b.classList.add(ok ? 'is-right' : 'is-wrong');
         b.append(mark(ok));
-        if (!ok) b.querySelector('.match-text').append(h('span', { class: 'match-fix' }, `Pairs with ${truth.get(l)}`));
+        if (!ok) b.querySelector('.match-text').append(h('span', { class: 'match-fix' }, t('match.fix', { other: truth.get(l) })));
         const rb = rightBtns[rights.indexOf(pairs.get(l))];
         if (rb) rb.classList.add(ok ? 'is-right' : 'is-wrong');
       });
