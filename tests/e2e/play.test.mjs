@@ -1,7 +1,7 @@
 // End-to-end tests: the real app in headless Chrome with an iPhone 15 viewport and touch.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, tid, selectTopics, BANK, currentQuestion, answerSolo, answerDuel, startRound, freshProblems } from './helpers.mjs';
+import { launch, tid, selectTopics, BANK, DE, byId, localizeQuestion, currentQuestion, answerSolo, answerDuel, startRound, freshProblems } from './helpers.mjs';
 
 let env;
 before(async () => { env = await launch(); });
@@ -251,7 +251,7 @@ test('multi-topic: Canada + Food gives only those questions, toggles behave, no 
   } finally { await context.close(); }
 });
 
-test('language: DE switch translates the UI and persists; questions without a German overlay stay English', async () => {
+test('language: DE switch translates the UI and persists; questions show the German overlay (English where there is none)', async () => {
   const { context, page, errors } = await fresh();
   try {
     await page.goto(`${env.base}?seed=1`);
@@ -280,11 +280,17 @@ test('language: DE switch translates the UI and persists; questions without a Ge
     await tid(page, 'start').click();
     for (let i = 1; i <= 5; i++) {
       await tid(page, 'answer-view').waitFor();
-      const q = await currentQuestion(page);
-      assert.equal(await page.locator('.prompt').textContent(), q.prompt, 'empty overlay: English prompt');
-      const { correct } = await answerSolo(page, true);
-      assert.equal(correct, true);
+      const id = await tid(page, 'answer-view').getAttribute('data-qid');
+      const de = localizeQuestion(byId.get(id), 'de', DE); // German text, or English where the overlay has no entry
+      assert.equal(await page.locator('.prompt').textContent(), de.prompt, `${id}: prompt from the German bank`);
+      if (de.type === 'mc') assert.equal(await tid(page, 'option-0').locator('.option-text').textContent(), de.options[0]);
+      if (de.type === 'order') assert.deepEqual(await page.locator('[data-testid^="order-item-"]').evaluateAll((els) => els.map((e) => e.dataset.value)).then((v) => v.sort()), de.items.slice().sort());
+      if (de.type === 'match') assert.deepEqual(await page.locator('[data-testid^="match-left-"]').evaluateAll((els) => els.map((e) => e.dataset.value)), de.pairs.map(([l]) => l));
+      const { q, correct } = await answerSolo(page, true); // the helper answers from the localized question
+      assert.equal(q.prompt, de.prompt);
+      assert.equal(correct, true, `${id} (${de.type}) answered with the German answer`);
       assert.match(await tid(page, 'feedback').textContent(), /Richtig!|Knapp dran/);
+      assert.equal((await tid(page, 'explanation').textContent()).trim(), de.explanation);
       await nextOrResults(page, i === 5);
     }
     assert.match(await page.locator('.results .title').textContent(), /Runde geschafft/);

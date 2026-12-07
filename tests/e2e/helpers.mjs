@@ -6,9 +6,10 @@ import { startServer } from './server.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
-const { BANK } = await import(fileURLToPath(new URL('../../js/data/index.js', import.meta.url)));
+const { BANK, DE } = await import(fileURLToPath(new URL('../../js/data/index.js', import.meta.url)));
+const { localizeQuestion } = await import(fileURLToPath(new URL('../../js/data/localize.js', import.meta.url)));
 
-export { BANK };
+export { BANK, DE, localizeQuestion };
 export const byId = new Map(BANK.map((q) => [q.id, q]));
 
 export async function launch({ serviceWorkers = 'block' } = {}) {
@@ -39,8 +40,12 @@ export async function launch({ serviceWorkers = 'block' } = {}) {
 
 export const tid = (page, id) => page.locator(`[data-testid="${id}"]`);
 
+// The question on screen as the app sees it: the bank question localized for the page's
+// language (<html lang>), exactly as app.start does, so answers use the text on screen.
 export async function currentQuestion(page) {
-  return byId.get(await tid(page, 'answer-view').getAttribute('data-qid'));
+  const q = byId.get(await tid(page, 'answer-view').getAttribute('data-qid'));
+  const lang = await page.evaluate(() => document.documentElement.lang);
+  return localizeQuestion(q, lang, DE);
 }
 
 // Fill in an answer for q without submitting. `right` picks the correct answer, else a wrong one.

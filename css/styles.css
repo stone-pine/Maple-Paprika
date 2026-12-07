@@ -631,11 +631,12 @@ input, textarea { font: inherit; color: inherit; -webkit-user-select: text; user
   background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF6E9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center / 15px no-repeat;
 }
 .topic-mixed { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 72px; gap: 14px; }
-.topic-mixed .topic-head { flex: 1; }
+/* Emblem on top (the check mark shares its row), name underneath at the full tile width, so
+   long names ("Wissenschaft & Natur") fit at 360px and wrap only at spaces, never mid-word. */
+.topic-head { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; }
+.topic-mixed .topic-head { flex: 1; flex-direction: row; align-items: center; gap: 10px; }
 .topic-mixed .topic-meta { width: 150px; margin-right: 30px; flex-direction: column; align-items: flex-start; gap: 6px; }
-.topic-head { display: flex; align-items: center; gap: 10px; padding-right: 22px; }
-.topic-name { font: 700 15px/1.2 var(--ui); min-width: 0; overflow-wrap: anywhere; hyphens: auto; } /* long German words ("Wissenschaft") */
-:lang(de) .topic-name { font-size: 14px; letter-spacing: -0.01em; }
+.topic-name { font: 700 15px/1.2 var(--ui); hyphens: manual; overflow-wrap: normal; }
 .topic-meta { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: auto; }
 .topic-meta .small { flex: none; }
 .topic-mixed .topic-meta { margin-top: 0; }
