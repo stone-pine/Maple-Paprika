@@ -141,3 +141,13 @@ test('no storage argument works in memory', () => {
   p.recordAnswer({ id: 'a', topic: 't' }, true);
   assert.equal(p.data().topics.t.correct, 1);
 });
+
+test('a first finished round with 0 percent still sets the best', () => {
+  const p = createProgress(fakeStorage());
+  p.recordRound('canada', 0, 500, 5);
+  const t = p.data().topics.canada;
+  assert.equal(t.bestLength, 5);
+  assert.equal(t.bestPct, 0);
+  p.recordRound('canada', 100, 500, 5);
+  assert.equal(p.data().topics.canada.bestPct, 20);
+});

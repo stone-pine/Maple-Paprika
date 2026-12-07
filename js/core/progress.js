@@ -86,7 +86,7 @@ export function createProgress(storage) {
       if (!(max > 0)) return;
       const t = topic(topicId);
       const pct = Math.round((score / max) * 100);
-      if (pct > t.bestPct) {
+      if (t.bestLength === 0 || pct > t.bestPct) {
         t.bestPct = pct;
         t.bestScore = score;
         t.bestLength = length;
