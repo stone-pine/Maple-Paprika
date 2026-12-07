@@ -25,7 +25,10 @@ self.addEventListener('install', (e) => {
     await c.addAll(FILES);
     // Font offline too: fetch the CSS and cache the woff2 files it links to.
     try {
-      const css = await fetch(FONT_CSS).then((r) => r.text());
+      const css = await fetch(FONT_CSS).then((r) => {
+        if (!r.ok) throw new Error(`font css ${r.status}`);
+        return r.text();
+      });
       await c.put(FONT_CSS, new Response(css, { headers: { 'Content-Type': 'text/css' } }));
       await c.addAll(css.match(/https:\/\/fonts\.gstatic\.com\/[^)]+/g) || []);
     } catch { /* without the font cache the system fallback font is used */ }
