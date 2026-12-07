@@ -21,7 +21,7 @@ export default {
   'de-005': {
     prompt: 'Ordne jeder deutschen Stadt den Fluss zu, an dem sie liegt.',
     pairs: [['Köln', 'Rhein'], ['Dresden', 'Elbe'], ['München', 'Isar'], ['Frankfurt', 'Main']],
-    explanation: 'Frankfurt am Main heißt „Frankfurt am Fluss Main“, und die Isar fließt mitten durch die Münchner Innenstadt. Die Elbe fließt durch Dresden und weiter nach Hamburg.',
+    explanation: 'Frankfurt am Main liegt, wie der Name sagt, am Main, und die Isar fließt mitten durch die Münchner Innenstadt. Die Elbe fließt durch Dresden und weiter nach Hamburg.',
   },
   'de-006': {
     prompt: 'Welcher ist der höchste Berg Deutschlands?',
@@ -29,7 +29,7 @@ export default {
     explanation: 'Die Zugspitze in den Bayerischen Alpen liegt an der Grenze zu Österreich. Eine Seilbahn und eine Zahnradbahn führen bis nahe an den Gipfel.',
   },
   'de-007': {
-    prompt: 'Welches deutsche Wort, das mittlerweile auch im Englischen verwendet wird, beschreibt die Freude über das Unglück eines anderen?',
+    prompt: 'Welches deutsche Wort, das mittlerweile auch im Englischen verwendet wird, beschreibt das Vergnügen am Unglück anderer?',
     answers: ['Schadenfreude'],
     explanation: 'Schadenfreude setzt sich aus Schaden und Freude zusammen. Das Englische hat das Wort übernommen, weil es dort kein einzelnes Wort dafür gibt.',
   },
@@ -46,7 +46,7 @@ export default {
   },
   'de-010': {
     prompt: 'Richtig oder falsch: Wolfgang Amadeus Mozart wurde in Deutschland geboren.',
-    explanation: 'Mozart wurde in Salzburg geboren, das im heutigen Österreich liegt. Damals gehörte es zum unabhängigen Erzbistum Salzburg.',
+    explanation: 'Mozart wurde in Salzburg geboren, das im heutigen Österreich liegt. Damals gehörte es zum unabhängigen Fürsterzbistum Salzburg.',
   },
   'de-011': {
     prompt: 'Welches deutsche Bundesland ist flächenmäßig das größte?',
@@ -56,7 +56,7 @@ export default {
   'de-012': {
     prompt: 'Ordne diese berühmten Deutschen nach ihrem Geburtsjahr.',
     items: ['Johann Sebastian Bach', 'Johann Wolfgang von Goethe', 'Ludwig van Beethoven', 'Albert Einstein'],
-    orderLabel: 'Früheste Geburt zuerst',
+    orderLabel: 'Ältester zuerst',
     explanation: 'Bach wurde 1685 geboren, Goethe 1749, Beethoven 1770 und Einstein 1879.',
   },
   'de-013': {
@@ -99,7 +99,7 @@ export default {
     explanation: 'Hamburg liegt in der Nähe der Nordsee, München nahe den Alpen. Hannover und Frankfurt liegen dazwischen.',
   },
   'de-021': {
-    prompt: 'Welche Stadt war von 1949 bis zur Wiedervereinigung die Hauptstadt der Bundesrepublik Deutschland (West)?',
+    prompt: 'Welche Stadt war von 1949 bis zur Wiedervereinigung Hauptstadt der Bundesrepublik Deutschland?',
     options: ['Frankfurt', 'Köln', 'Düsseldorf', 'Bonn'],
     explanation: 'Bonn wurde 1949 zur provisorischen Hauptstadt gewählt. Nach der Wiedervereinigung wurde Berlin wieder Hauptstadt, und 1999 zog die Regierung dorthin um.',
   },

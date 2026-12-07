@@ -150,7 +150,7 @@ export default {
   },
   'ca-031': {
     prompt: 'Wie groß ist die Gesamtfläche Kanadas (Land und Wasser), in Millionen Quadratkilometern?',
-    unit: 'Mio. km²',
+    unit: 'Millionen km²',
     explanation: 'Kanada umfasst rund 9,98 Millionen km² und ist nach Russland das zweitgrößte Land der Erde.',
   },
   'ca-032': {
