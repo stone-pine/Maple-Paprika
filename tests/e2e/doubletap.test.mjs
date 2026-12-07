@@ -58,17 +58,21 @@ test('duel: double-tap on handoff-go, answer and Next never skips a handoff or t
     await tid(page, 'count-10').click();
     await tid(page, 'start').click();
     for (let i = 1; i <= 10; i++) {
-      assert.equal(await page.locator('.handoff-title').textContent(), 'Ana, your turn', `q${i}: Ana's handoff`);
-      assert.equal(await page.locator('.handoff-q').textContent(), `Question ${i} of 10`);
-      await doubleTap(page, tid(page, 'handoff-go'));
-      assert.ok(await isFresh(page), `q${i}: Ana's view fresh after double-tap on handoff-go`);
-      assert.equal(await page.locator('.player-pill').textContent(), 'AAna');
+      const [first, second] = i % 2 === 1 ? ['Ana', 'Ben'] : ['Ben', 'Ana'];
+      if (i === 1) {
+        assert.equal(await page.locator('.handoff-title').textContent(), 'Ana, your turn', 'Ana\'s opening handoff');
+        assert.equal(await page.locator('.handoff-q').textContent(), 'Question 1 of 10');
+        await doubleTap(page, tid(page, 'handoff-go'));
+      }
+      // For q2+ the answer view comes straight from Next: a double-tap there must not auto-answer it.
+      assert.ok(await isFresh(page), `q${i}: ${first}'s view fresh (double-tap on ${i === 1 ? 'handoff-go' : 'Next'} did not answer)`);
+      assert.equal((await page.locator('.player-pill').textContent()).slice(1), first);
       const q = await qNow(page);
       await doubleTap(page, await prepare(page, q, true));
-      assert.equal(await page.locator('.handoff-title').textContent(), 'Ben, your turn', `q${i} (${q.type}): Ben's handoff not skipped`);
+      assert.equal(await page.locator('.handoff-title').textContent(), `${second}, your turn`, `q${i} (${q.type}): ${second}'s handoff not skipped`);
       await doubleTap(page, tid(page, 'handoff-go'));
-      assert.ok(await isFresh(page), `q${i}: Ben's view fresh`);
-      assert.equal(await page.locator('.player-pill').textContent(), 'BBen');
+      assert.ok(await isFresh(page), `q${i}: ${second}'s view fresh`);
+      assert.equal((await page.locator('.player-pill').textContent()).slice(1), second);
       await doubleTap(page, await prepare(page, q, true));
       assert.equal(await tid(page, 'reveal').count(), 1, `q${i}: reveal not skipped`);
       await doubleTap(page, tid(page, 'next'));

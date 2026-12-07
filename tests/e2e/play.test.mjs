@@ -57,41 +57,53 @@ for (const type of ['mc', 'tf', 'estimate', 'order', 'match', 'type']) {
   });
 }
 
-test('duel: Player B never sees Player A\'s answer before answering', async () => {
+test('duel: the second player never sees the first player\'s answer; the starter alternates', async () => {
   const { context, page, errors } = await fresh();
   try {
     const seen = new Set();
     await startRound(page, env.base, { mode: 'duel', count: 30, seed: 1, names: ['Ana', 'Ben'] });
     for (let i = 1; i <= 30; i++) {
-      assert.equal((await page.locator('.handoff-title').textContent()), 'Ana, your turn');
-      await tid(page, 'handoff-go').click();
+      const [first, second] = i % 2 === 1 ? ['Ana', 'Ben'] : ['Ben', 'Ana'];
+      if (i === 1) {
+        assert.equal(await page.locator('.handoff-title').textContent(), 'Ana, your turn');
+        assert.match(await page.locator('.handoff-lead').textContent(), /Hand the phone to Ana\. Ben, no peeking\./);
+        await tid(page, 'handoff-go').click();
+      }
+      // After a reveal the next starter goes straight to their question: no handoff screen.
       await tid(page, 'answer-view').waitFor();
-      const q = await answerDuel(page, i % 2 === 0);
-      seen.add(q.type); // Ana right on even, wrong on odd
+      assert.equal(await tid(page, 'handoff').count(), 0, `q${i}: no handoff before the starter`);
+      assert.equal((await page.locator('.player-pill').textContent()).slice(1), first, `q${i}: ${first} starts`);
+      const q0 = await currentQuestion(page);
+      assert.deepEqual(await freshProblems(page, q0), [], `q${i}: ${first}'s view is freshly mounted`);
+      // Ana is right on even questions, wrong on odd ones; Ben is always right.
+      const q = await answerDuel(page, first === 'Ben' || i % 2 === 0);
+      seen.add(q.type);
 
       await tid(page, 'handoff').waitFor();
+      assert.equal(await page.locator('.handoff-title').textContent(), `${second}, your turn`);
+      assert.match(await page.locator('.handoff-lead').textContent(), new RegExp(`${first} has answered\\. Pass the phone to ${second}\\.`));
       const handoffText = await bodyText(page);
-      assert.match(handoffText, /Ben/);
       assert.ok(!handoffText.includes(q.prompt), 'handoff screen must not show the question');
       assert.equal(await tid(page, 'answer-view').count(), 0);
 
       await tid(page, 'handoff-go').click();
       await tid(page, 'answer-view').waitFor();
-      assert.deepEqual(await freshProblems(page, q), [], `Player B sees no trace of A's response (${q.type})`);
-      await answerDuel(page, true); // Ben right
+      assert.equal((await page.locator('.player-pill').textContent()).slice(1), second);
+      assert.deepEqual(await freshProblems(page, q), [], `${second} sees no trace of ${first}'s response (${q.type})`);
+      await answerDuel(page, second === 'Ben' || i % 2 === 0);
 
       await tid(page, 'reveal').waitFor();
       const reveal = await tid(page, 'reveal').textContent();
       assert.match(reveal, /Ana/);
       assert.match(reveal, /Ben/);
-      assert.equal(await tid(page, 'reveal-player-0').count(), 1);
-      assert.equal(await tid(page, 'reveal-player-1').count(), 1);
+      // Reveal rows stay in player order, whoever answered first.
+      assert.match(await tid(page, 'reveal-player-0').textContent(), /Ana/);
+      assert.match(await tid(page, 'reveal-player-1').textContent(), /Ben/);
+      if (i < 30) assert.match(await tid(page, 'next').textContent(), new RegExp(`Next: ${i % 2 === 1 ? 'Ben' : 'Ana'} starts`));
       await tid(page, 'next').click();
-      if (i < 30) await tid(page, 'handoff').waitFor();
     }
     assert.deepEqual([...seen].sort(), ['estimate', 'match', 'mc', 'order', 'tf', 'type'], 'privacy checked on every question type');
     await tid(page, 'winner').waitFor();
-    assert.ok(await tid(page, 'winner').isVisible());
     assert.equal(await tid(page, 'winner').getAttribute('data-winner'), 'Ben', 'Ben answered everything right');
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
@@ -102,7 +114,8 @@ test('duel does not touch stats or mistakes', async () => {
   try {
     await startRound(page, env.base, { mode: 'duel', count: 5, seed: 3, names: ['Ana', 'Ben'] });
     for (let i = 1; i <= 5; i++) {
-      await tid(page, 'handoff-go').click(); await tid(page, 'answer-view').waitFor();
+      if (i === 1) { await tid(page, 'handoff-go').click(); }
+      await tid(page, 'answer-view').waitFor();
       await answerDuel(page, false);
       await tid(page, 'handoff-go').click(); await tid(page, 'answer-view').waitFor();
       await answerDuel(page, false);

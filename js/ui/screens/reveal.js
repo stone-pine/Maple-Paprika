@@ -5,7 +5,7 @@ import { icon } from '../art.js';
 import { badge, avatar, fmt } from '../parts.js';
 import { describeAnswer, describeResponse } from '../../core/describe.js';
 import { quizHeader } from './quiz.js';
-import { currentQuestion } from '../../core/game.js';
+import { currentQuestion, starterOf } from '../../core/game.js';
 
 export function render(app) {
   const g = app.game;
@@ -41,7 +41,7 @@ export function render(app) {
       h('div', { class: 'tally', 'aria-label': 'Score so far' },
         g.players.map((p, i) => h('span', { class: `tally-p p${i + 1}` }, h('span', null, p.name), h('strong', null, fmt(p.score))))),
       h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'next', onClick: () => app.next() },
-        last ? 'See who won' : 'Next question'),
+        last ? 'See who won' : `Next: ${g.players[starterOf(g, g.index + 1)].name} starts`),
     ),
   );
 }

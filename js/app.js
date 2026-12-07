@@ -103,7 +103,7 @@ const app = {
     const g = state.game;
     const q = game.currentQuestion(g);
     state.game = game.submitAnswer(g, response);
-    const res = state.game.results[g.index].at(-1);
+    const res = state.game.results[g.index][g.turn];
     if (g.mode !== 'duel') state.progress.recordAnswer(q, res.correct);
     else render();
     return res;

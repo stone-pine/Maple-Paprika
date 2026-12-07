@@ -28,9 +28,13 @@ export function createGame({ mode, topic, questions, players } = {}) {
     index: 0,
     turn: 0,
     phase: mode === 'duel' ? 'handoff' : 'answer',
-    results: questions.map(() => []),
+    // results[i][p] is player p's result for question i (undefined until they answer).
+    results: questions.map(() => names.map(() => undefined)),
   };
 }
+
+// Duels alternate who answers first: A on the 1st question, B on the 2nd, and so on.
+export const starterOf = (s, index = s.index) => (s.mode === 'duel' ? index % 2 : 0);
 
 export const currentQuestion = (s) => s.questions[s.index];
 export const currentPlayer = (s) => s.players[s.turn];
@@ -44,25 +48,24 @@ export function submitAnswer(s, response) {
   if (s.phase !== 'answer') throw invalid();
   const { fraction, points, correct } = evaluate(currentQuestion(s), response);
   const results = s.results.map((r, i) =>
-    i === s.index ? [...r, { response, fraction, points, correct }] : r);
+    i === s.index ? r.map((slot, p) => (p === s.turn ? { response, fraction, points, correct } : slot)) : r);
   const players = s.players.map((p, i) =>
     i === s.turn
       ? { ...p, score: p.score + points, correct: p.correct + (correct ? 1 : 0) }
       : p);
-  const lastPlayer = s.turn === s.players.length - 1;
-  if (!lastPlayer) return { ...s, players, results, turn: s.turn + 1, phase: 'handoff' };
+  if (s.turn === starterOf(s)) {
+    if (s.players.length === 1) return { ...s, players, results, phase: 'reveal' };
+    return { ...s, players, results, turn: 1 - s.turn, phase: 'handoff' };
+  }
   return { ...s, players, results, phase: 'reveal' };
 }
 
 export function next(s) {
   if (s.phase !== 'reveal') throw invalid();
   if (s.index + 1 >= s.questions.length) return { ...s, phase: 'done' };
-  return {
-    ...s,
-    index: s.index + 1,
-    turn: 0,
-    phase: s.mode === 'duel' ? 'handoff' : 'answer',
-  };
+  const index = s.index + 1;
+  // The next question's starter picks up the phone straight away: no handoff screen.
+  return { ...s, index, turn: starterOf(s, index), phase: 'answer' };
 }
 
 export function winner(s) {
