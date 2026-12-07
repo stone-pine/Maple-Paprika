@@ -91,7 +91,7 @@ export default [
     pairs: [
       ['Cleopatra', 'Egypt'],
       ['Genghis Khan', 'Mongol Empire'],
-      ['Suleiman the Magnificent', 'Ottoman Empire'],
+      ['Suleiman I', 'Ottoman Empire'],
       ['Peter the Great', 'Russia']
     ],
     explanation: 'Suleiman ruled the Ottoman Empire from 1520 to 1566, at the height of its power. Peter the Great founded Saint Petersburg in 1703 and modernised Russia.',

@@ -118,7 +118,7 @@ export default [
     explanation: 'West Germany won 3-2 in Bern, the "Miracle of Bern", after Hungary had led 2-0. Hungary, with Ferenc Puskás, had been unbeaten for years before that.',
     source: 'https://en.wikipedia.org/wiki/1954_FIFA_World_Cup_final' },
   { id: 'hu-024', topic: 'hungary', difficulty: 'medium', type: 'match',
-    prompt: 'Match each famous Hungarian (born in Hungary) to what they are known for.',
+    prompt: 'Match each famous Hungarian to what they are known for.',
     pairs: [['Ferenc Puskás', 'Football'], ['Béla Bartók', 'Composer'], ['Harry Houdini', 'Escape artist'], ['Dennis Gabor', 'Holography']],
     explanation: 'Houdini was born Erik Weisz in Budapest in 1874 and moved to the US as a child. Gabor invented holography and won the 1971 Nobel Prize in Physics.',
     source: 'https://en.wikipedia.org/wiki/Harry_Houdini' },

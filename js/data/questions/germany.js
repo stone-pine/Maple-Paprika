@@ -85,7 +85,7 @@ export default [
     explanation: 'The Reeperbahn is in Hamburg\'s St. Pauli district. The Beatles played in clubs nearby in the early 1960s.',
     source: 'https://en.wikipedia.org/wiki/Reeperbahn' },
   { id: 'de-018', topic: 'germany', difficulty: 'easy', type: 'type',
-    prompt: 'Which German city, home to a famous Gothic cathedral, gave its name to eau de Cologne?',
+    prompt: 'Which German city, home to a twin-spired Gothic cathedral on the Rhine, is where Giovanni Maria Farina first made a famous perfume in 1709?',
     answers: ['Cologne', 'Köln', 'Koeln'],
     explanation: 'Eau de Cologne ("water from Cologne") was first made there in 1709 by Giovanni Maria Farina. The cathedral took over 600 years to complete.',
     source: 'https://en.wikipedia.org/wiki/Eau_de_Cologne' },
