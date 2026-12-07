@@ -1,12 +1,19 @@
 // Small building blocks shared by several screens.
 import { h } from './dom.js';
 import { icon, emblem } from './art.js';
-import { topicById, MIXED } from '../core/topics.js';
+import { TOPICS, topicById, MIXED } from '../core/topics.js';
 
 export const DIFFICULTY_LABEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 
 export function topicName(id) {
   return id === MIXED ? 'Mixed' : topicById(id)?.name ?? id;
+}
+
+// Label for a set of topics: one or two are named, more are counted, all is "All topics".
+export function topicsLabel(topics) {
+  if (topics === MIXED || topics.length >= TOPICS.length) return 'All topics';
+  if (topics.length <= 2) return topics.map(topicName).join(', ');
+  return `${topics.length} topics`;
 }
 
 export function badge(difficulty) {

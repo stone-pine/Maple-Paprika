@@ -2,7 +2,7 @@
 // chips from countOptions, and two player names for a duel (required, non-empty, different).
 import { h } from '../dom.js';
 import { emblem } from '../art.js';
-import { topBar, topicName, mixBar, avatar } from '../parts.js';
+import { topBar, topicName, topicsLabel, mixBar, avatar } from '../parts.js';
 import { TOPICS, MIXED } from '../../core/topics.js';
 import { countOptions } from '../../core/select.js';
 
@@ -51,6 +51,19 @@ export function render(app, { mode }) {
   }
 
   // --- topics ---
+  // prefs.topics is an array of topic ids in TOPICS order; it is never empty.
+  const allIds = TOPICS.map((t) => t.id);
+  const isAll = () => prefs.topics.length === allIds.length;
+  function toggle(id) {
+    if (id === MIXED) {
+      prefs.topics = isAll() ? [allIds[0]] : allIds.slice();
+    } else if (prefs.topics.includes(id)) {
+      if (prefs.topics.length > 1) prefs.topics = prefs.topics.filter((t) => t !== id);
+    } else {
+      prefs.topics = allIds.filter((t) => t === id || prefs.topics.includes(t));
+    }
+  }
+  const pressed = (id) => (id === MIXED ? isAll() : prefs.topics.includes(id));
   const ids = [MIXED, ...TOPICS.map((t) => t.id)];
   const tiles = ids.map((id) => {
     const mix = mixOf(app.bank, id);
@@ -61,22 +74,22 @@ export function render(app, { mode }) {
       'data-testid': `topic-${id}`,
       'aria-pressed': 'false',
       disabled: total === 0,
-      onClick: () => { prefs.topic = id; fixCount(); update(); },
+      onClick: () => { toggle(id); fixCount(); update(); },
     },
     h('span', { class: 'topic-head' },
       emblem(id, 36),
-      h('span', { class: 'topic-name' }, id === MIXED ? 'Mixed: all topics' : topicName(id))),
+      h('span', { class: 'topic-name' }, id === MIXED ? 'All topics' : topicName(id))),
     h('span', { class: 'topic-meta' }, h('span', { class: 'small' }, `${total} questions`), mixBar(mix)));
   });
 
   // --- counts ---
   const counts = h('div', { class: 'row counts', role: 'group', 'aria-label': 'Number of questions' });
   function fixCount() {
-    const opts = countOptions(app.bank, prefs.topic);
+    const opts = countOptions(app.bank, prefs.topics);
     if (!opts.includes(prefs.count)) prefs.count = opts.filter((n) => n <= prefs.count).pop() ?? opts[0];
   }
   function renderCounts() {
-    counts.replaceChildren(...countOptions(app.bank, prefs.topic).map((n) => h('button', {
+    counts.replaceChildren(...countOptions(app.bank, prefs.topics).map((n) => h('button', {
       class: 'chip count-chip',
       type: 'button',
       'data-testid': `count-${n}`,
@@ -91,15 +104,15 @@ export function render(app, { mode }) {
     'data-testid': 'start',
     onClick: () => {
       if (duel && namesProblem()) return update(true);
-      app.start({ mode, topic: prefs.topic, count: prefs.count, players: duel ? names() : undefined });
+      app.start({ mode, topics: prefs.topics.slice(), count: prefs.count, players: duel ? names() : undefined });
     },
   }, duel ? 'Start duel' : 'Start round');
   const summary = h('p', { class: 'small center setup-summary' });
 
   function update(showErrors = false) {
-    tiles.forEach((t, i) => t.setAttribute('aria-pressed', String(ids[i] === prefs.topic)));
+    tiles.forEach((t, i) => t.setAttribute('aria-pressed', String(pressed(ids[i]))));
     renderCounts();
-    summary.textContent = `${prefs.count} questions from ${prefs.topic === MIXED ? 'all topics' : topicName(prefs.topic)}`;
+    summary.textContent = `${prefs.count} questions from ${isAll() ? 'all topics' : topicsLabel(prefs.topics)}`;
     if (duel) {
       const problem = namesProblem();
       const [a, b] = names();
@@ -125,7 +138,7 @@ export function render(app, { mode }) {
       nameError,
     ) : null,
     h('div', { class: 'section' },
-      h('h2', { class: 'section-title' }, 'Topic'),
+      h('h2', { class: 'section-title' }, 'Topics'),
       h('div', { class: 'topic-grid' }, tiles),
       h('p', { class: 'small mix-legend' },
         h('span', { class: 'dot mix-easy' }), 'Easy', h('span', { class: 'dot mix-medium' }), 'Medium', h('span', { class: 'dot mix-hard' }), 'Hard'),

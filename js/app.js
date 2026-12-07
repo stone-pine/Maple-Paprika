@@ -4,8 +4,8 @@
 import { clear, settle } from './ui/dom.js';
 import { BANK } from './data/index.js';
 import { createRng } from './core/rng.js';
-import { MIXED } from './core/topics.js';
-import { localDateKey, pickQuestions, dailyQuestions, reviewQuestions } from './core/select.js';
+import { TOPICS, MIXED } from './core/topics.js';
+import { localDateKey, roundKey, pickQuestions, dailyQuestions, reviewQuestions } from './core/select.js';
 import { maxPoints } from './core/scoring.js';
 import * as game from './core/game.js';
 import { createProgress } from './core/progress.js';
@@ -30,6 +30,7 @@ const seed = seedParam !== null && seedParam.trim() !== '' && Number.isFinite(Nu
   ? Number(seedParam)
   : Math.floor(Math.random() * 2 ** 32);
 
+const ALL_TOPICS = TOPICS.map((t) => t.id);
 const root = document.getElementById('app');
 
 const state = {
@@ -48,10 +49,10 @@ const app = {
   get game() { return state.game; },
   get round() { return state.round; },
   today: () => localDateKey(new Date()),
-  // Remembered setup choices (topic, count, names) for this session.
+  // Remembered setup choices (topics, count, names) for this session.
   prefs: {
-    solo: { topic: MIXED, count: 10 },
-    duel: { topic: MIXED, count: 10, names: ['', ''] },
+    solo: { topics: ALL_TOPICS.slice(), count: 10 },
+    duel: { topics: ALL_TOPICS.slice(), count: 10, names: ['', ''] },
   },
 
   // Mistakes that still exist in the bank (ids from older banks are ignored).
@@ -67,25 +68,25 @@ const app = {
     render();
   },
 
-  // config: { mode: 'solo'|'duel'|'daily'|'review', topic?, count?, players? }
+  // config: { mode: 'solo'|'duel'|'daily'|'review', topics?, count?, players? }
   start(config) {
     const { mode } = config;
     let questions = [];
-    let topic = config.topic;
+    let topics = config.topics;
     const dateKey = app.today();
     if (mode === 'solo' || mode === 'duel') {
-      questions = pickQuestions(BANK, { topic, count: config.count, rng: app.rng, exclude: state.seen });
+      questions = pickQuestions(BANK, { topics, count: config.count, rng: app.rng, exclude: state.seen });
       for (const q of questions) state.seen.add(q.id);
     } else if (mode === 'daily') {
       if (state.progress.dailyStatus(dateKey).played) return app.go('home');
       questions = dailyQuestions(BANK, dateKey);
-      topic = MIXED;
+      topics = MIXED;
     } else if (mode === 'review') {
       questions = reviewQuestions(BANK, state.progress.data().mistakes, app.rng);
-      topic = MIXED;
+      topics = MIXED;
     }
     if (questions.length === 0) return app.go('home');
-    state.game = game.createGame({ mode, topic, questions, players: config.players });
+    state.game = game.createGame({ mode, topics, roundKey: roundKey(topics), questions, players: config.players });
     state.round = { config, dateKey, finished: false };
     state.screen = 'play';
     render();
@@ -126,7 +127,7 @@ function finish() {
   r.finished = true;
   const g = state.game;
   const score = g.players[0].score;
-  if (g.mode === 'solo') state.progress.recordRound(g.topic, score, maxPoints(g.questions), g.questions.length);
+  if (g.mode === 'solo' && g.roundKey !== null) state.progress.recordRound(g.roundKey, score, maxPoints(g.questions), g.questions.length);
   if (g.mode === 'daily') state.progress.recordDaily(r.dateKey, score);
 }
 

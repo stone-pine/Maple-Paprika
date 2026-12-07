@@ -100,11 +100,22 @@ export async function answerDuel(page, right = true) {
   return q;
 }
 
-export async function startRound(page, base, { mode = 'solo', topic = 'mixed', count = 5, seed = 1, names } = {}) {
+// Topic tiles are toggles and every topic starts selected. Narrow the selection to `topics`
+// (an array of ids; 'mixed' or omitted keeps all of them).
+export async function selectTopics(page, topics) {
+  if (!topics || topics === 'mixed') return;
+  const pressed = async (id) => (await tid(page, `topic-${id}`).getAttribute('aria-pressed')) === 'true';
+  await tid(page, 'topic-mixed').click(); // all selected -> just the first topic
+  for (const id of topics) if (!(await pressed(id))) await tid(page, `topic-${id}`).click();
+  const first = 'canada';
+  if (!topics.includes(first)) await tid(page, `topic-${first}`).click();
+}
+
+export async function startRound(page, base, { mode = 'solo', topic = 'mixed', topics, count = 5, seed = 1, names } = {}) {
   await page.goto(`${base}?seed=${seed}`);
   await tid(page, `mode-${mode}`).click();
   if (names) { await tid(page, 'name-a').fill(names[0]); await tid(page, 'name-b').fill(names[1]); }
-  await tid(page, `topic-${topic}`).click();
+  await selectTopics(page, topics ?? (topic === 'mixed' ? null : [topic]));
   await tid(page, `count-${count}`).click();
   await tid(page, 'start').click();
   await tid(page, mode === 'duel' ? 'handoff' : 'answer-view').waitFor();

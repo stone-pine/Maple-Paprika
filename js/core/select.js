@@ -1,4 +1,4 @@
-import { MIXED } from './topics.js';
+import { TOPICS, MIXED } from './topics.js';
 import { createRng, shuffle } from './rng.js';
 
 export const DAILY_COUNT = 7;
@@ -9,12 +9,25 @@ export function localDateKey(d) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-function inTopic(bank, topic) {
-  return topic === MIXED ? bank : bank.filter((q) => q.topic === topic);
+// `topics` is an array of topic ids, or MIXED for every topic.
+function inTopics(bank, topics) {
+  if (topics === MIXED) return bank;
+  const wanted = new Set(topics);
+  return bank.filter((q) => wanted.has(q.topic));
 }
 
-export function countOptions(bank, topicId) {
-  const available = inTopic(bank, topicId).length;
+// Key that per-topic bests are stored under: one topic -> its id, every topic -> 'mixed',
+// any other combination -> null (no best is kept).
+export function roundKey(topics) {
+  if (topics === MIXED) return MIXED;
+  const set = new Set(topics);
+  if (set.size === 1) return [...set][0];
+  if (set.size === TOPICS.length && TOPICS.every((t) => set.has(t.id))) return MIXED;
+  return null;
+}
+
+export function countOptions(bank, topics) {
+  const available = inTopics(bank, topics).length;
   if (available === 0) return [];
   if (available < 5) return [available];
   const max = Math.floor(Math.min(30, available) / 5) * 5;
@@ -25,9 +38,9 @@ export function countOptions(bank, topicId) {
 
 // `exclude` (Set or array of ids): questions already played this session.
 // Unseen questions come first; seen ones only fill up when the topic runs out.
-export function pickQuestions(bank, { topic, count, rng, exclude }) {
+export function pickQuestions(bank, { topics, count, rng, exclude }) {
   const seen = new Set(exclude || []);
-  const pool = shuffle(inTopic(bank, topic), rng);
+  const pool = shuffle(inTopics(bank, topics), rng);
   const ordered = [...pool.filter((q) => !seen.has(q.id)), ...pool.filter((q) => seen.has(q.id))];
   return ordered.slice(0, count);
 }

@@ -6,7 +6,7 @@ function invalid() {
   return new Error('Invalid phase');
 }
 
-export function createGame({ mode, topic, questions, players } = {}) {
+export function createGame({ mode, topics, roundKey = null, questions, players } = {}) {
   if (!MODES.includes(mode)) throw new Error(`Unknown mode: ${mode}`);
   if (!Array.isArray(questions) || questions.length === 0) {
     throw new Error('A game needs at least one question');
@@ -22,7 +22,8 @@ export function createGame({ mode, topic, questions, players } = {}) {
   }
   return {
     mode,
-    topic,
+    topics,
+    roundKey,
     questions,
     players: names.map((name) => ({ name, score: 0, correct: 0 })),
     index: 0,

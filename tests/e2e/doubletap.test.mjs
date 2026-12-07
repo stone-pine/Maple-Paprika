@@ -30,7 +30,6 @@ test('solo: double-tap on option/Submit and Next never skips a question or its f
   try {
     await page.goto(`${env.base}?seed=7`);
     await tid(page, 'mode-solo').click();
-    await tid(page, 'topic-mixed').click();
     await tid(page, 'count-30').click();
     await tid(page, 'start').click();
     for (let i = 1; i <= 30; i++) {
@@ -54,7 +53,6 @@ test('duel: double-tap on handoff-go, answer and Next never skips a handoff or t
     await tid(page, 'mode-duel').click();
     await tid(page, 'name-a').fill('Ana');
     await tid(page, 'name-b').fill('Ben');
-    await tid(page, 'topic-mixed').click();
     await tid(page, 'count-10').click();
     await tid(page, 'start').click();
     for (let i = 1; i <= 10; i++) {

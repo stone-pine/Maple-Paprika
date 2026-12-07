@@ -2,7 +2,7 @@
 // Duel: the winner (most points) or a draw, with both players' points and correct answers.
 import { h } from '../dom.js';
 import { icon } from '../art.js';
-import { avatar, fmt, topicName, reducedMotion } from '../parts.js';
+import { avatar, fmt, topicsLabel, reducedMotion } from '../parts.js';
 import { describeAnswer } from '../../core/describe.js';
 import { maxPoints } from '../../core/scoring.js';
 import { winner } from '../../core/game.js';
@@ -72,7 +72,7 @@ function soloResults(app) {
 
   return h('section', { class: 'screen results' },
     h('header', { class: 'results-head' },
-      h('p', { class: 'small' }, g.mode === 'solo' ? topicName(g.topic) : g.mode === 'daily' ? longDate(app.round.dateKey) : 'Your mistakes'),
+      h('p', { class: 'small' }, g.mode === 'solo' ? topicsLabel(g.topics) : g.mode === 'daily' ? longDate(app.round.dateKey) : 'Your mistakes'),
       h('h1', { class: 'title' }, title)),
     h('div', { class: 'score-card' },
       h('div', { class: 'score-main' }, score, h('span', { class: 'score-of' }, `of ${fmt(max)} points`)),
@@ -103,7 +103,7 @@ function duelResults(app) {
 
   return h('section', { class: 'screen results results-duel' },
     h('header', { class: 'results-head center' },
-      h('p', { class: 'small' }, `${topicName(g.topic)}, ${g.questions.length} questions`),
+      h('p', { class: 'small' }, `${topicsLabel(g.topics)}, ${g.questions.length} questions`),
       h('h1', { class: 'title winner-title', 'data-testid': 'winner', 'data-winner': w === -1 ? 'draw' : g.players[w].name }, headline)),
     h('div', { class: 'duel-cards' }, g.players.map(playerCard)),
     h('h2', { class: 'section-title' }, 'Questions'),

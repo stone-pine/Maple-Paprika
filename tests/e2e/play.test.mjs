@@ -1,7 +1,7 @@
 // End-to-end tests: the real app in headless Chrome with an iPhone 15 viewport and touch.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, tid, BANK, currentQuestion, answerSolo, answerDuel, startRound, freshProblems } from './helpers.mjs';
+import { launch, tid, selectTopics, BANK, currentQuestion, answerSolo, answerDuel, startRound, freshProblems } from './helpers.mjs';
 
 let env;
 before(async () => { env = await launch(); });
@@ -157,7 +157,7 @@ test('daily: play 7, tile shows today\'s score and cannot be started again; stat
 
     // Stats: a solo round gives a best % for its topic.
     await tid(page, 'mode-solo').click();
-    await tid(page, 'topic-canada').click();
+    await selectTopics(page, ['canada']);
     await tid(page, 'count-5').click();
     await tid(page, 'start').click();
     for (let i = 1; i <= 5; i++) {
@@ -212,4 +212,41 @@ test('app survives unavailable localStorage', async () => {
 
 test('bank is large enough for the tests above', () => {
   assert.ok(BANK.filter((q) => q.topic === 'canada').length >= 5);
+});
+
+test('multi-topic: Canada + Food gives only those questions, toggles behave, no best is stored', async () => {
+  const { context, page, errors } = await fresh();
+  try {
+    await page.goto(`${env.base}?seed=1`);
+    await tid(page, 'mode-solo').click();
+    const pressed = async (id) => (await tid(page, `topic-${id}`).getAttribute('aria-pressed')) === 'true';
+    assert.ok(await pressed('mixed') && await pressed('germany'), 'every topic starts selected');
+    assert.match(await page.locator('.setup-summary').textContent(), /from all topics/);
+    // "All topics" while all are selected reduces to the first topic; the last topic cannot be removed.
+    await tid(page, 'topic-mixed').click();
+    assert.ok(await pressed('canada') && !(await pressed('mixed')) && !(await pressed('germany')));
+    await tid(page, 'topic-canada').click();
+    assert.ok(await pressed('canada'), 'never zero topics');
+    await tid(page, 'topic-food').click();
+    assert.match(await page.locator('.setup-summary').textContent(), /from Canada, Food/);
+    await tid(page, 'topic-hungary').click();
+    assert.match(await page.locator('.setup-summary').textContent(), /from 3 topics/);
+    await tid(page, 'topic-hungary').click();
+    await tid(page, 'topic-mixed').click();
+    assert.ok(await pressed('mixed'), 'All topics selects everything when not all are selected');
+    await selectTopics(page, ['canada', 'food']);
+    await tid(page, 'count-5').click();
+    await tid(page, 'start').click();
+    for (let i = 1; i <= 5; i++) {
+      await tid(page, 'answer-view').waitFor();
+      const { q } = await answerSolo(page, true);
+      assert.match(q.id, /^(ca|fo)-/);
+      await nextOrResults(page, i === 5);
+    }
+    await tid(page, 'home').click();
+    await tid(page, 'stats').click();
+    assert.equal(await tid(page, 'best-canada').textContent(), '–');
+    assert.equal(await tid(page, 'best-food').textContent(), '–');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
 });

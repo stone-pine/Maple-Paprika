@@ -235,3 +235,9 @@ test('duel with an odd question count ends with A starting the last one', () => 
   assert.equal(s.players[1].score, 400);
   assert.equal(winner(s), 0);
 });
+
+test('createGame keeps topics and roundKey', () => {
+  const s = createGame({ mode: 'solo', topics: ['canada', 'food'], roundKey: null, questions: Q });
+  assert.deepEqual(s.topics, ['canada', 'food']);
+  assert.equal(s.roundKey, null);
+});
