@@ -1,7 +1,7 @@
 // Cache-first so the app works offline after the first load.
 // When you change ANY shipped file: list new files in FILES and bump CACHE,
 // otherwise installed phones keep the old version.
-const CACHE = 'maple-paprika-v3';
+const CACHE = 'maple-paprika-v4';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './icons/logo.svg', './icons/icon-180.png', './icons/icon-512.png',
@@ -27,7 +27,8 @@ const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:o
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(async (c) => {
-    await c.addAll(FILES);
+    // 'reload' bypasses the HTTP cache so an update never stores stale copies.
+    await c.addAll(FILES.map((u) => new Request(u, { cache: 'reload' })));
     // Font offline too: fetch the CSS and cache the woff2 files it links to.
     try {
       const css = await fetch(FONT_CSS).then((r) => {
