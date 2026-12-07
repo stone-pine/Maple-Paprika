@@ -38,6 +38,7 @@ const state = {
   screen: 'home', // home | setup | stats | play
   params: {},
   round: null, // { config, dateKey, finished }
+  seen: new Set(), // ids of questions played this session (solo/duel avoid repeats)
 };
 
 const app = {
@@ -73,7 +74,8 @@ const app = {
     let topic = config.topic;
     const dateKey = app.today();
     if (mode === 'solo' || mode === 'duel') {
-      questions = pickQuestions(BANK, { topic, count: config.count, rng: app.rng });
+      questions = pickQuestions(BANK, { topic, count: config.count, rng: app.rng, exclude: state.seen });
+      for (const q of questions) state.seen.add(q.id);
     } else if (mode === 'daily') {
       if (state.progress.dailyStatus(dateKey).played) return app.go('home');
       questions = dailyQuestions(BANK, dateKey);
@@ -149,3 +151,14 @@ function render() {
 }
 
 render();
+
+// iOS can resume the PWA from memory days later: refresh the date-dependent screens.
+function refreshIfStale() {
+  if (state.screen === 'home' || state.screen === 'stats') render();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') refreshIfStale();
+});
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) refreshIfStale();
+});

@@ -23,8 +23,13 @@ export function countOptions(bank, topicId) {
   return out;
 }
 
-export function pickQuestions(bank, { topic, count, rng }) {
-  return shuffle(inTopic(bank, topic), rng).slice(0, count);
+// `exclude` (Set or array of ids): questions already played this session.
+// Unseen questions come first; seen ones only fill up when the topic runs out.
+export function pickQuestions(bank, { topic, count, rng, exclude }) {
+  const seen = new Set(exclude || []);
+  const pool = shuffle(inTopic(bank, topic), rng);
+  const ordered = [...pool.filter((q) => !seen.has(q.id)), ...pool.filter((q) => seen.has(q.id))];
+  return ordered.slice(0, count);
 }
 
 export function dailyQuestions(bank, dateKey) {

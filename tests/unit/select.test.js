@@ -86,3 +86,20 @@ test('reviewQuestions caps at 30 and dedupes ids', () => {
   assert.equal(reviewQuestions(bank, ids, createRng(1)).length, 30);
   assert.equal(reviewQuestions(bank, ['ca-001', 'ca-001'], createRng(1)).length, 1);
 });
+
+test('pickQuestions prefers unseen questions and fills up with seen ones', () => {
+  const ids = (qs) => qs.map((q) => q.id);
+  const first = pickQuestions(bank, { topic: 'canada', count: 6, rng: createRng(1) });
+  const seen = new Set(ids(first));
+  const next = pickQuestions(bank, { topic: 'canada', count: 4, rng: createRng(2), exclude: seen });
+  assert.equal(next.length, 4);
+  for (const q of next) assert.ok(!seen.has(q.id));
+  // only 4 unseen left in a 10-question topic: asking for 8 fills with seen ones
+  const more = pickQuestions(bank, { topic: 'canada', count: 8, rng: createRng(3), exclude: [...seen] });
+  assert.equal(more.length, 8);
+  assert.equal(new Set(ids(more)).size, 8);
+  const unseenFirst = ids(more).slice(0, 4);
+  for (const id of unseenFirst) assert.ok(!seen.has(id));
+  const again = pickQuestions(bank, { topic: 'canada', count: 8, rng: createRng(3), exclude: seen });
+  assert.deepEqual(ids(again), ids(more));
+});
