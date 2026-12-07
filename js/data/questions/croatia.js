@@ -107,7 +107,7 @@ export default [
     explanation: 'Plitvice has 16 named lakes joined by waterfalls, with colours shifting between green and blue. Lime-depositing moss builds the natural barriers.',
     source: 'https://en.wikipedia.org/wiki/Plitvice_Lakes_National_Park' },
   { id: 'hr-022', topic: 'croatia', difficulty: 'medium', type: 'match',
-    prompt: 'Match each famous Croatian to their field.',
+    prompt: 'Match each famous person born in today’s Croatia to their field.',
     pairs: [['Nikola Tesla', 'Inventor'], ['Goran Ivanišević', 'Tennis'], ['Ivan Meštrović', 'Sculpture'], ['Lavoslav Ružička', 'Chemistry']],
     explanation: 'Ivanišević won Wimbledon in 2001 as a wildcard. Ružička, born in Vukovar, shared the 1939 Nobel Prize in Chemistry.',
     source: 'https://en.wikipedia.org/wiki/Lavoslav_Ru%C5%BEi%C4%8Dka' },

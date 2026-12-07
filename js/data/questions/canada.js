@@ -155,7 +155,7 @@ export default [
     source: 'https://en.wikipedia.org/wiki/Canadian_Confederation' },
   { id: 'ca-031', topic: 'canada', difficulty: 'medium', type: 'estimate',
     prompt: "What is Canada's total area, in millions of square kilometres (land and water)?",
-    answer: 10, min: 2, max: 12, step: 0.5, unit: 'million km2',
+    answer: 10, min: 2, max: 12, step: 0.5, unit: 'million km²',
     explanation: 'Canada covers about 9.98 million km2, making it the second-largest country in the world after Russia.',
     source: 'https://en.wikipedia.org/wiki/Canada' },
   { id: 'ca-032', topic: 'canada', difficulty: 'medium', type: 'mc',
