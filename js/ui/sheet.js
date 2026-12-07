@@ -2,11 +2,21 @@
 import { h, settle } from './dom.js';
 import { t } from '../i18n.js';
 
+let activeClose = null;
+
+// Closes the open sheet as a cancel (Android Back). Returns whether one was open.
+export function dismissSheet() {
+  if (!activeClose) return false;
+  activeClose();
+  return true;
+}
+
 export function confirmSheet({ title, body, confirmLabel, cancelLabel = t('common.cancel'), danger = false, testid = 'sheet', onConfirm }) {
   const host = document.getElementById('app');
   const prevFocus = document.activeElement;
 
   function close() {
+    if (activeClose === close) activeClose = null;
     scrim.remove();
     sheet.remove();
     document.removeEventListener('keydown', onKey);
@@ -35,6 +45,8 @@ export function confirmSheet({ title, body, confirmLabel, cancelLabel = t('commo
   settle(sheet);
   host.append(scrim, sheet);
   document.addEventListener('keydown', onKey);
+  if (activeClose) activeClose();
+  activeClose = close;
   cancel.focus({ preventScroll: true });
   return close;
 }

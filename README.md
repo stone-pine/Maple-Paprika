@@ -14,6 +14,16 @@ It works offline once loaded and keeps your progress on the phone.
 
 It then opens full screen like an app and works without a connection.
 
+## Install on Android
+
+1. Open the play link in **Chrome**.
+2. Tap the **⋮** menu.
+3. Choose **Install app** (or **Add to Home screen**), then confirm.
+
+The Back button works as expected: during a round it asks whether to leave, elsewhere it goes home.
+
+The app is available in English and German: switch the language with the buttons on the home screen.
+
 ## Modes
 
 - **Solo**: pick a topic (or Mixed) and 5 to 30 questions, in steps of 5.
@@ -83,6 +93,6 @@ while online (that launch caches the app files).
 ## Release
 
 Installed phones keep the cached copy until the service worker changes. **Bump `CACHE` in `sw.js`
-on every release** (for example `maple-paprika-v3` to `maple-paprika-v4`), and list any new file in
+on every release** (for example `maple-paprika-v4` to `maple-paprika-v5`), and list any new file in
 its `FILES` array (a unit test fails if a file under `js/` is missing). The site is deployed from the
 `main` branch (root) with GitHub Pages.

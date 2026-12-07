@@ -20,6 +20,10 @@ function walk(dir) {
   });
 }
 
+test('CACHE is v5', () => {
+  assert.match(src, /const CACHE = 'maple-paprika-v5'/);
+});
+
 test('CACHE is a versioned maple-paprika name', () => {
   const m = src.match(/const CACHE = '([^']+)'/);
   assert.ok(m, 'sw.js declares const CACHE');
@@ -29,7 +33,8 @@ test('CACHE is a versioned maple-paprika name', () => {
 test('FILES precaches the shell, styles, manifest and icons', () => {
   const files = precached();
   for (const f of ['./', './index.html', './manifest.webmanifest', './css/styles.css',
-    './icons/logo.svg', './icons/icon-180.png', './icons/icon-512.png']) {
+    './icons/logo.svg', './icons/icon-180.png', './icons/icon-512.png',
+    './icons/icon-192.png', './icons/icon-512-maskable.png']) {
     assert.ok(files.includes(f), `FILES is missing ${f}`);
   }
 });

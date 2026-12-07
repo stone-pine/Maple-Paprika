@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BANK } from '../../js/data/index.js';
+import { BANK, DE } from '../../js/data/index.js';
+import { germanCoverageProblems } from '../../js/data/localize.js';
 import { validateBank } from '../../js/core/validate.js';
 import { TOPICS } from '../../js/core/topics.js';
 import { normalize } from '../../js/core/text.js';
@@ -57,4 +58,8 @@ test('typed questions reject generic wrong inputs', async () => {
       assert.equal(matchesTyped(wrong, q.answers), false, `${q.id} accepts "${wrong}"`);
     }
   }
+});
+
+test('every question in the bank has a German translation', () => {
+  assert.deepEqual(germanCoverageProblems(BANK, DE), []);
 });

@@ -18,22 +18,25 @@ import { t, getLang } from '../../i18n.js';
 
 const VIEWS = { mc, tf, estimate, order, match, type: typed };
 
+// The quit-confirm sheet; also opened by the Android Back button (js/app.js).
+export function openQuit(app) {
+  const g = app.game;
+  confirmSheet({
+    title: g.mode === 'duel' ? t('quit.titleDuel') : t('quit.title'),
+    body: g.mode === 'duel'
+      ? t('quit.bodyDuel')
+      : g.mode === 'daily'
+        ? t('quit.bodyDaily')
+        : t('quit.body'),
+    confirmLabel: g.mode === 'duel' ? t('quit.endDuel') : t('quit.leave'),
+    danger: true,
+    testid: 'quit',
+    onConfirm: () => app.quit(),
+  });
+}
+
 export function quitButton(app) {
-  return iconButton('close', t('quit.leave'), () => {
-    const g = app.game;
-    confirmSheet({
-      title: g.mode === 'duel' ? t('quit.titleDuel') : t('quit.title'),
-      body: g.mode === 'duel'
-        ? t('quit.bodyDuel')
-        : g.mode === 'daily'
-          ? t('quit.bodyDaily')
-          : t('quit.body'),
-      confirmLabel: g.mode === 'duel' ? t('quit.endDuel') : t('quit.leave'),
-      danger: true,
-      testid: 'quit',
-      onConfirm: () => app.quit(),
-    });
-  }, { 'data-testid': 'quit' });
+  return iconButton('close', t('quit.leave'), () => openQuit(app), { 'data-testid': 'quit' });
 }
 
 export function quizHeader(app) {

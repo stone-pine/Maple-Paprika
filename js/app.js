@@ -19,6 +19,7 @@ import * as quiz from './ui/screens/quiz.js';
 import * as handoff from './ui/screens/handoff.js';
 import * as reveal from './ui/screens/reveal.js';
 import * as results from './ui/screens/results.js';
+import { dismissSheet } from './ui/sheet.js';
 import * as stats from './ui/screens/stats.js';
 
 function storage() {
@@ -77,6 +78,7 @@ const app = {
     state.screen = screen;
     state.params = params;
     if (screen !== 'play') state.game = null;
+    syncHistory(screen);
     render();
   },
 
@@ -136,6 +138,36 @@ const app = {
     app.go('home');
   },
 };
+
+// Android Back: one history entry is pushed while off the home screen. Back then pops it:
+// in a game it opens the quit sheet (or closes it if open) and pushes the entry again,
+// elsewhere it goes home. Leaving through the UI pops the entry silently, so none pile up.
+let pushed = false;
+let skipPop = false;
+function syncHistory(screen) {
+  if (screen !== 'home' && !pushed) {
+    history.pushState({ mp: 1 }, '');
+    pushed = true;
+  } else if (screen === 'home' && pushed) {
+    pushed = false;
+    skipPop = true;
+    history.back();
+  }
+}
+window.addEventListener('popstate', () => {
+  if (skipPop) { skipPop = false; return; }
+  pushed = false;
+  const g = state.game;
+  const inGame = state.screen === 'play' && g && g.phase !== 'done';
+  const closedSheet = dismissSheet();
+  if (closedSheet || inGame) {
+    if (!closedSheet) quiz.openQuit(app);
+    history.pushState({ mp: 1 }, '');
+    pushed = true;
+    return;
+  }
+  app.go('home');
+});
 
 function finish() {
   const r = state.round;

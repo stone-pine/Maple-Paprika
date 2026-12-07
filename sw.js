@@ -1,10 +1,11 @@
 // Cache-first so the app works offline after the first load.
 // When you change ANY shipped file: list new files in FILES and bump CACHE,
 // otherwise installed phones keep the old version.
-const CACHE = 'maple-paprika-v4';
+const CACHE = 'maple-paprika-v5';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './icons/logo.svg', './icons/icon-180.png', './icons/icon-512.png',
+  './icons/icon-192.png', './icons/icon-512-maskable.png',
   './js/app.js', './js/i18n.js', './js/ui/dom.js', './js/ui/art.js', './js/ui/parts.js', './js/ui/sheet.js',
   './js/ui/screens/home.js', './js/ui/screens/setup.js', './js/ui/screens/quiz.js',
   './js/ui/screens/handoff.js', './js/ui/screens/reveal.js', './js/ui/screens/results.js',
