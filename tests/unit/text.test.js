@@ -41,3 +41,13 @@ test('subscript and superscript digits normalize to ASCII digits', () => {
   assert.equal(matchesTyped('CO₂', co2), true);
   assert.equal(matchesTyped('co2', co2), true);
 });
+
+test('targets with digits or 3 characters or fewer need an exact match', () => {
+  const co2 = ['Carbon dioxide', 'CO2', 'CO₂'];
+  for (const wrong of ['o2', 'co', 'co3', 'c02x']) assert.equal(matchesTyped(wrong, co2), false, wrong);
+  for (const ok of ['CO₂', 'co2', 'carbon dioxide']) assert.equal(matchesTyped(ok, co2), true, ok);
+  assert.equal(matchesTyped('ra', ['Rab']), false);
+  assert.equal(matchesTyped('Rab', ['Rab']), true);
+  assert.equal(matchesTyped('Rom', ['Rome']), true);
+  assert.equal(matchesTyped('budapset', ['Budapest']), true);
+});

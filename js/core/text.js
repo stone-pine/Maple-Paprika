@@ -41,6 +41,7 @@ export function matchesTyped(input, answers) {
     if (!target) return false;
     if (typed === target) return true;
     if (/^[0-9 ]+$/.test(target)) return false; // numbers/years: exact only
+    if (/[0-9]/.test(target) || target.length <= 3) return false; // short or numeric: exact only
     const allowed = target.length <= 6 ? 1 : 2;
     return editDistance(typed, target) <= allowed;
   });

@@ -49,3 +49,12 @@ test('typed answers are not so short that they can collapse', () => {
     }
   }
 });
+
+test('typed questions reject generic wrong inputs', async () => {
+  const { matchesTyped } = await import('../../js/core/text.js');
+  for (const q of BANK.filter((x) => x.type === 'type')) {
+    for (const wrong of ['', 'a', 'x', 'no', 'yes']) {
+      assert.equal(matchesTyped(wrong, q.answers), false, `${q.id} accepts "${wrong}"`);
+    }
+  }
+});
