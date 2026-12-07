@@ -1,0 +1,376 @@
+/* Maple & Paprika — design system
+ *
+ * TOKENS (custom properties on :root)
+ *   --cream    #FFF6E9  page background
+ *   --card     #FFFFFF  cards, options, secondary buttons
+ *   --ink      #2A1D2B  text, selected chips (a deep plum ink, not black)
+ *   --muted    #76687A  secondary text (4.9:1 on cream)
+ *   --line     #EEDFC9  hairlines, empty progress track, button edges
+ *   --maple    #C62A2F  brand red: primary buttons, hard badge, logo leaf
+ *   --paprika  #EF6A21  brand orange: highlights, progress fill, logo pepper
+ *   --paprika-text #A8430F  paprika for small text on cream/card (5.6:1)
+ *   --green    #2E7D4F  correct
+ *   --wrong    #DA3038  wrong (brighter and cooler than --maple)
+ *   --green-soft / --wrong-soft / --paprika-soft / --maple-soft  tinted fills
+ *   --shadow   warm two-layer card shadow;  --shadow-lift for floating things
+ *   --display  Bricolage Grotesque (Google Fonts, cached by sw.js) for headings, numbers, buttons
+ *   --ui       system UI font (SF Pro on iPhone) for body text
+ *   --gl --gr --top --bottom  safe-area-aware page gutters
+ *   --r-card 24px  --r-ctl 16px  --r-pill 999px  radii by hierarchy
+ *
+ * LAYOUT
+ *   .screen        full-screen page (fixed, scrolls inside, safe-area padding). Put one per view in #app.
+ *   .screen-center vertically centred variant (handoff, splash)
+ *   .stack         vertical flex with gap (set --gap, default 12px)
+ *   .row           horizontal flex with gap, wraps
+ *   .grow          flex: 1 (push footer buttons down)
+ *   .footer        sticky bottom area for the main action(s)
+ *
+ * TYPE
+ *   .wordmark      "Maple & Paprika" logotype; wrap the & in <span class="amp">
+ *   .logo          the app icon image (img src="icons/logo.svg")
+ *   .title         screen title (display, 30px)   .heading  section/question heading (display, 22px)
+ *   .lead          intro text (17px, muted)       .small    13px muted caption
+ *   .num           big display number (scores);  .center   text-align: center
+ *
+ * COMPONENTS
+ *   .card                     white rounded panel with shadow
+ *   .btn                      tactile button (54px high, presses down 3px). Secondary look by default.
+ *   .btn-primary              maple red main action   .btn-ghost  text-only button
+ *   .btn-sm                   compact variant (44px, still a full tap target)
+ *   .chip                     selectable pill (44px tap target). Selected: aria-pressed="true" or .selected
+ *   .badge                    small label pill; .badge-easy / .badge-medium / .badge-hard
+ *   .progress                 progress track; set style="--p: 0.4" (0..1) on it; add role="progressbar"
+ *   .option                   answer button for quiz options. States: .selected, .correct (green + pop),
+ *                             .wrong (red + shake), .dim (fade the rest after feedback)
+ *   .feedback.correct/.wrong  inline result line under a question
+ *   .sheet / .scrim           bottom sheet for in-app confirms (add [hidden] to close)
+ *
+ * MOTION: .pop and .shake one-shot animations; everything is switched off under prefers-reduced-motion.
+ */
+
+:root {
+  --cream: #FFF6E9;
+  --card: #FFFFFF;
+  --ink: #2A1D2B;
+  --muted: #76687A;
+  --line: #EEDFC9;
+  --maple: #C62A2F;
+  --maple-deep: #9A1D23;
+  --maple-soft: #FBE3DF;
+  --paprika: #EF6A21;
+  --paprika-deep: #C4511A;
+  --paprika-soft: #FDE7D4;
+  --paprika-text: #A8430F;
+  --green: #2E7D4F;
+  --green-deep: #1F5C39;
+  --green-soft: #DFF1E4;
+  --wrong: #DA3038;
+  --wrong-deep: #B0242A;
+  --wrong-soft: #FDE2E0;
+  --shadow: 0 1px 2px rgba(74, 38, 20, 0.06), 0 8px 24px rgba(74, 38, 20, 0.08);
+  --shadow-lift: 0 2px 4px rgba(74, 38, 20, 0.08), 0 18px 40px rgba(74, 38, 20, 0.16);
+  --display: "Bricolage Grotesque", "Avenir Next", "Helvetica Neue", system-ui, sans-serif;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  --r-card: 24px;
+  --r-ctl: 16px;
+  --r-pill: 999px;
+  --gl: max(20px, env(safe-area-inset-left, 0px));
+  --gr: max(20px, env(safe-area-inset-right, 0px));
+  --top: calc(env(safe-area-inset-top, 0px) + 16px);
+  --bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  color-scheme: light;
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overscroll-behavior: none; }
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--ink);
+  font: 17px/1.4 var(--ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { list-style: none; padding: 0; }
+img, svg { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+input, textarea { font: inherit; color: inherit; -webkit-user-select: text; user-select: text; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* ---------- layout ---------- */
+#app { height: 100%; }
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: var(--top) var(--gr) var(--bottom) var(--gl);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.screen-center { justify-content: center; text-align: center; }
+.stack { display: flex; flex-direction: column; gap: var(--gap, 12px); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, 8px); }
+.grow { flex: 1 1 auto; }
+.footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  background: linear-gradient(to top, var(--cream) 70%, rgba(255, 246, 233, 0));
+}
+
+/* ---------- type ---------- */
+.wordmark {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-variation-settings: "opsz" 96;
+  color: var(--ink);
+}
+.wordmark .amp {
+  color: var(--paprika);
+  font-weight: 700;
+  margin: 0 0.02em;
+}
+.logo {
+  width: 112px;
+  height: 112px;
+  border-radius: 25px;
+  box-shadow: 0 0 0 1px rgba(74, 38, 20, 0.06), var(--shadow-lift);
+}
+.title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+.heading {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.lead { font-size: 17px; line-height: 1.45; color: var(--muted); }
+.small { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.num {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.center { text-align: center; }
+
+/* ---------- card ---------- */
+.card {
+  background: var(--card);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+
+/* ---------- buttons: a coloured "edge" under each button that collapses on press ---------- */
+.btn {
+  --edge: var(--line);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 20px;
+  border-radius: var(--r-ctl);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  box-shadow: 0 3px 0 var(--edge), 0 6px 14px rgba(74, 38, 20, 0.08);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--edge), 0 2px 6px rgba(74, 38, 20, 0.08);
+}
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn-primary { --edge: var(--maple-deep); background: var(--maple); color: #fff; }
+.btn-ghost { background: transparent; box-shadow: none; color: var(--muted); }
+.btn-ghost:active:not(:disabled) { transform: none; box-shadow: none; color: var(--ink); }
+.btn-sm { min-height: 44px; font-size: 16px; padding: 0 16px; width: auto; }
+
+/* ---------- chips ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--card);
+  color: var(--ink);
+  font: 600 15px/1 var(--ui);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  transition: background-color 120ms, color 120ms, box-shadow 120ms;
+}
+.chip[aria-pressed="true"], .chip.selected {
+  background: var(--ink);
+  color: var(--cream);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.chip:disabled { opacity: 0.45; }
+
+/* ---------- badges ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+  color: var(--ink);
+  font: 700 12px/1.2 var(--ui);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.badge-easy { background: var(--green-soft); color: var(--green-deep); }
+.badge-medium { background: var(--paprika-soft); color: var(--paprika-text); }
+.badge-hard { background: var(--maple-soft); color: var(--maple-deep); }
+
+/* ---------- progress ---------- */
+.progress {
+  --p: 0;
+  position: relative;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+.progress::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--p) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--maple), var(--paprika));
+  transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- answer options and feedback ---------- */
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 16px;
+  border-radius: var(--r-ctl);
+  background: var(--card);
+  color: var(--ink);
+  font: 600 17px/1.3 var(--ui);
+  text-align: left;
+  box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--line);
+  transition: transform 90ms ease-out, box-shadow 120ms, background-color 160ms, color 160ms, opacity 160ms;
+}
+.option:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--line), 0 1px 0 var(--line); }
+.option.selected { box-shadow: inset 0 0 0 2.5px var(--ink), 0 3px 0 var(--line); }
+.option.correct {
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--green-deep);
+  animation: mp-pop 320ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.option.wrong {
+  background: var(--wrong);
+  color: #fff;
+  box-shadow: 0 3px 0 var(--wrong-deep);
+  animation: mp-shake 360ms ease-in-out;
+}
+.option.dim { opacity: 0.5; }
+.option:disabled { cursor: default; }
+
+.feedback { display: flex; align-items: center; gap: 8px; font: 700 17px/1.3 var(--ui); }
+.feedback.correct { color: var(--green); }
+.feedback.wrong { color: var(--wrong-deep); }
+
+/* ---------- inputs ---------- */
+.input {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--line);
+  font-size: 17px; /* 16px+ keeps iOS from zooming on focus */
+  outline: none;
+}
+.input:focus { box-shadow: inset 0 0 0 2.5px var(--ink); }
+
+/* ---------- sheet (in-app confirm) ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(42, 29, 43, 0.4); z-index: 20; }
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px var(--gr) var(--bottom) var(--gl);
+  border-radius: 28px 28px 0 0;
+  background: var(--cream);
+  box-shadow: var(--shadow-lift);
+  animation: mp-sheet 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- placeholder home (Task 7 shell; Task 8 replaces) ---------- */
+.home-hero { align-items: center; text-align: center; justify-content: center; --gap: 18px; padding-bottom: 8vh; }
+.home-hero .logo { width: 128px; height: 128px; border-radius: 29px; animation: mp-arrive 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.home-hero .wordmark { font-size: 44px; margin-top: 10px; }
+.home-hero .lead { max-width: 30ch; }
+
+/* ---------- motion ---------- */
+.pop { animation: mp-pop 320ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.shake { animation: mp-shake 360ms ease-in-out; }
+@keyframes mp-pop { 0% { transform: scale(1); } 45% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes mp-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(2px); }
+}
+@keyframes mp-arrive { from { transform: scale(0.6) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mp-sheet { from { transform: translateY(100%); } to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

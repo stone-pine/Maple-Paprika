@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">Maple &amp; Paprika</title>
+  <!-- Original artwork: a stylised maple leaf with a paprika pepper in front of it.
+       tools/make-icons.mjs renders the PNG app icons from this file (square corners). -->
+  <defs>
+    <path id="pod" d="M-70 40C-80 0-34-10 0 8C34-10 80 0 70 40C78 120 56 200 10 258C0 270-14 268-14 254C-48 206-72 126-70 40Z"/>
+    <path id="stem" d="M2 12C0-30 10-50 34-66" fill="none"/>
+  </defs>
+  <rect id="bg" width="512" height="512" rx="114" fill="#FFF6E9"/>
+  <g transform="translate(256 256) scale(0.935) translate(-236.5 -265)">
+    <!-- maple leaf: rounded tips, crisp notches -->
+    <g transform="translate(236 258) rotate(-12) scale(0.82)" fill="#C62A2F" stroke="#C62A2F">
+      <polygon stroke-width="16" stroke-linejoin="round" points="0,-250 30,-170 66,-190 58,-100 140,-160 132,-112 190,-116 146,-62 166,-34 96,-30 112,22 36,-4 10,6 -10,6 -36,-4 -112,22 -96,-30 -166,-34 -146,-62 -190,-116 -132,-112 -140,-160 -58,-100 -66,-190 -30,-170"/>
+      <path d="M0 0V90" stroke-width="20" stroke-linecap="round"/>
+    </g>
+    <!-- paprika pepper, cut out from the leaf by a cream outline -->
+    <g transform="translate(336 270) rotate(40) scale(0.95)">
+      <g fill="#FFF6E9" stroke="#FFF6E9" stroke-width="30" stroke-linejoin="round" stroke-linecap="round">
+        <use xlink:href="#pod" href="#pod"/>
+        <use xlink:href="#stem" href="#stem"/>
+      </g>
+      <use xlink:href="#stem" href="#stem" stroke="#2E7D4F" stroke-width="20" stroke-linecap="round"/>
+      <use xlink:href="#pod" href="#pod" fill="#EF6A21"/>
+      <path d="M-16 34C-26 100-24 170-8 228" fill="none" stroke="#C9481A" stroke-width="9" stroke-linecap="round" opacity=".45"/>
+      <path d="M42 56C50 106 44 152 26 194" fill="none" stroke="#FFA066" stroke-width="14" stroke-linecap="round"/>
+      <path d="M-54 30C-44 10-24 6-12 16C-6 4 6 4 12 16C24 6 44 10 54 30C32 26 18 34 0 40C-18 34-32 26-54 30Z" fill="#2E7D4F" stroke="#2E7D4F" stroke-width="8" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

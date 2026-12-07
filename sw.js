@@ -1,0 +1,53 @@
+// Cache-first so the app works offline after the first load.
+// When you change ANY shipped file: list new files in FILES and bump CACHE,
+// otherwise installed phones keep the old version.
+const CACHE = 'maple-paprika-v1';
+const FILES = [
+  './', './index.html', './manifest.webmanifest', './css/styles.css',
+  './icons/logo.svg', './icons/icon-180.png', './icons/icon-512.png',
+  './js/app.js', './js/ui/dom.js',
+  './js/core/describe.js', './js/core/game.js', './js/core/progress.js', './js/core/rng.js',
+  './js/core/scoring.js', './js/core/select.js', './js/core/text.js', './js/core/topics.js',
+  './js/core/validate.js',
+  './js/data/index.js',
+  './js/data/questions/canada.js', './js/data/questions/germany.js',
+  './js/data/questions/croatia.js', './js/data/questions/hungary.js',
+  './js/data/questions/world.js', './js/data/questions/science.js',
+  './js/data/questions/history.js', './js/data/questions/food.js',
+];
+
+// Must match the stylesheet link in index.html.
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap';
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(async (c) => {
+    await c.addAll(FILES);
+    // Font offline too: fetch the CSS and cache the woff2 files it links to.
+    try {
+      const css = await fetch(FONT_CSS).then((r) => r.text());
+      await c.put(FONT_CSS, new Response(css, { headers: { 'Content-Type': 'text/css' } }));
+      await c.addAll(css.match(/https:\/\/fonts\.gstatic\.com\/[^)]+/g) || []);
+    } catch { /* without the font cache the system fallback font is used */ }
+  }));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+// Cache first; anything not precached is cached on first successful load.
+// Page loads ignore the query string so ./?seed=1 still opens offline.
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  const opts = e.request.mode === 'navigate' ? { ignoreSearch: true } : undefined;
+  e.respondWith(caches.match(e.request, opts).then((hit) => hit || fetch(e.request).then((res) => {
+    if (res.ok || res.type === 'opaque') {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(e.request, copy));
+    }
+    return res;
+  })));
+});
