@@ -1,0 +1,42 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { BANK } from '../../js/data/index.js';
+import { validateBank } from '../../js/core/validate.js';
+import { TOPICS } from '../../js/core/topics.js';
+import { normalize } from '../../js/core/text.js';
+
+const COUNTRIES = ['canada', 'germany', 'croatia', 'hungary'];
+const TYPES = ['mc', 'tf', 'estimate', 'match', 'type', 'order'];
+const DIFFS = ['easy', 'medium', 'hard'];
+
+test('bank validates with no errors', () => {
+  assert.deepEqual(validateBank(BANK), []);
+});
+
+for (const t of TOPICS) {
+  const qs = BANK.filter((q) => q.topic === t.id);
+  const country = COUNTRIES.includes(t.id);
+  test(`${t.id}: size`, () => {
+    assert.ok(qs.length >= (country ? 28 : 20), `${t.id} has ${qs.length}`);
+  });
+  if (country) {
+    test(`${t.id}: at least 2 of each type`, () => {
+      for (const ty of TYPES) {
+        const n = qs.filter((q) => q.type === ty).length;
+        assert.ok(n >= 2, `${t.id} has ${n} ${ty}`);
+      }
+    });
+  }
+  test(`${t.id}: every difficulty present`, () => {
+    for (const d of DIFFS) assert.ok(qs.some((q) => q.difficulty === d), `${t.id} lacks ${d}`);
+  });
+}
+
+test('no duplicate normalized prompts', () => {
+  const seen = new Map();
+  for (const q of BANK) {
+    const k = normalize(q.prompt);
+    assert.ok(!seen.has(k), `duplicate prompt: ${q.id} and ${seen.get(k)}`);
+    seen.set(k, q.id);
+  }
+});
