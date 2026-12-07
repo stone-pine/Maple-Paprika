@@ -1,19 +1,150 @@
-// Placeholder shell (Task 7): shows the logo and wordmark. Task 8 replaces this with the real screens.
-import { h, clear } from './ui/dom.js';
+// Wires the screens to the core logic and to localStorage.
+// State: { progress, game, screen }. Every change goes through render().
+// ?seed=<n> fixes the random seed (question picks and shuffles) for end-to-end tests.
+import { clear } from './ui/dom.js';
+import { BANK } from './data/index.js';
+import { createRng } from './core/rng.js';
+import { MIXED } from './core/topics.js';
+import { localDateKey, pickQuestions, dailyQuestions, reviewQuestions } from './core/select.js';
+import { maxPoints } from './core/scoring.js';
+import * as game from './core/game.js';
+import { createProgress } from './core/progress.js';
+import * as home from './ui/screens/home.js';
+import * as setup from './ui/screens/setup.js';
+import * as quiz from './ui/screens/quiz.js';
+import * as handoff from './ui/screens/handoff.js';
+import * as reveal from './ui/screens/reveal.js';
+import * as results from './ui/screens/results.js';
+import * as stats from './ui/screens/stats.js';
 
-const app = document.getElementById('app');
-
-function home() {
-  return h('section', { class: 'screen' },
-    h('div', { class: 'stack grow home-hero' },
-      h('img', { class: 'logo', src: 'icons/logo.svg', alt: '' }),
-      h('h1', { class: 'wordmark' }, 'Maple ', h('span', { class: 'amp' }, '&'), ' Paprika'),
-      h('p', { class: 'lead' }, 'Trivia about Canada, Germany, Croatia, Hungary and the wider world.'),
-    ),
-    h('div', { class: 'footer' },
-      h('button', { class: 'btn btn-primary', type: 'button', 'data-testid': 'start' }, 'Start'),
-    ),
-  );
+function storage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null; // blocked storage: progress lives in memory
+  }
 }
 
-clear(app).append(home());
+const seedParam = new URLSearchParams(location.search).get('seed');
+const seed = seedParam !== null && Number.isFinite(Number(seedParam))
+  ? Number(seedParam)
+  : Math.floor(Math.random() * 2 ** 32);
+
+const root = document.getElementById('app');
+
+const state = {
+  progress: createProgress(storage()),
+  game: null,
+  screen: 'home', // home | setup | stats | play
+  params: {},
+  round: null, // { config, dateKey, finished }
+};
+
+const app = {
+  bank: BANK,
+  rng: createRng(seed),
+  get progress() { return state.progress; },
+  get game() { return state.game; },
+  get round() { return state.round; },
+  today: () => localDateKey(new Date()),
+  // Remembered setup choices (topic, count, names) for this session.
+  prefs: {
+    solo: { topic: MIXED, count: 10 },
+    duel: { topic: MIXED, count: 10, names: ['', ''] },
+  },
+
+  // Mistakes that still exist in the bank (ids from older banks are ignored).
+  reviewCount() {
+    const ids = new Set(state.progress.data().mistakes);
+    return BANK.filter((q) => ids.has(q.id)).length;
+  },
+
+  go(screen, params = {}) {
+    state.screen = screen;
+    state.params = params;
+    if (screen !== 'play') state.game = null;
+    render();
+  },
+
+  // config: { mode: 'solo'|'duel'|'daily'|'review', topic?, count?, players? }
+  start(config) {
+    const { mode } = config;
+    let questions = [];
+    let topic = config.topic;
+    const dateKey = app.today();
+    if (mode === 'solo' || mode === 'duel') {
+      questions = pickQuestions(BANK, { topic, count: config.count, rng: app.rng });
+    } else if (mode === 'daily') {
+      if (state.progress.dailyStatus(dateKey).played) return app.go('home');
+      questions = dailyQuestions(BANK, dateKey);
+      topic = MIXED;
+    } else if (mode === 'review') {
+      questions = reviewQuestions(BANK, state.progress.data().mistakes, app.rng);
+      topic = MIXED;
+    }
+    if (questions.length === 0) return app.go('home');
+    state.game = game.createGame({ mode, topic, questions, players: config.players });
+    state.round = { config, dateKey, finished: false };
+    state.screen = 'play';
+    render();
+  },
+
+  beginTurn() {
+    state.game = game.beginTurn(state.game);
+    render();
+  },
+
+  // Records the answer and returns its result. Solo-style rounds stay on the quiz screen
+  // to show feedback; a duel moves straight on (handoff or reveal) so nothing of
+  // Player A's answer stays on screen for Player B.
+  submit(response) {
+    const g = state.game;
+    const q = game.currentQuestion(g);
+    state.game = game.submitAnswer(g, response);
+    const res = state.game.results[g.index].at(-1);
+    if (g.mode !== 'duel') state.progress.recordAnswer(q, res.correct);
+    else render();
+    return res;
+  },
+
+  next() {
+    state.game = game.next(state.game);
+    if (state.game.phase === 'done') finish();
+    render();
+  },
+
+  quit() {
+    app.go('home');
+  },
+};
+
+function finish() {
+  const r = state.round;
+  if (r.finished) return;
+  r.finished = true;
+  const g = state.game;
+  const score = g.players[0].score;
+  if (g.mode === 'solo') state.progress.recordRound(g.topic, score, maxPoints(g.questions), g.questions.length);
+  if (g.mode === 'daily') state.progress.recordDaily(r.dateKey, score);
+}
+
+function currentScreen() {
+  if (state.screen !== 'play' || !state.game) {
+    if (state.screen === 'setup') return setup.render(app, state.params);
+    if (state.screen === 'stats') return stats.render(app);
+    return home.render(app);
+  }
+  const g = state.game;
+  if (g.phase === 'handoff') return handoff.render(app);
+  if (g.phase === 'done') return results.render(app);
+  if (g.phase === 'reveal' && g.mode === 'duel') return reveal.render(app);
+  return quiz.render(app);
+}
+
+function render() {
+  const view = currentScreen();
+  view.classList.add('enter');
+  clear(root).append(view);
+}
+
+render();

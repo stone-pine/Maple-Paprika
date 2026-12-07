@@ -1,11 +1,16 @@
 // Cache-first so the app works offline after the first load.
 // When you change ANY shipped file: list new files in FILES and bump CACHE,
 // otherwise installed phones keep the old version.
-const CACHE = 'maple-paprika-v1';
+const CACHE = 'maple-paprika-v2';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './icons/logo.svg', './icons/icon-180.png', './icons/icon-512.png',
-  './js/app.js', './js/ui/dom.js',
+  './js/app.js', './js/ui/dom.js', './js/ui/art.js', './js/ui/parts.js', './js/ui/sheet.js',
+  './js/ui/screens/home.js', './js/ui/screens/setup.js', './js/ui/screens/quiz.js',
+  './js/ui/screens/handoff.js', './js/ui/screens/reveal.js', './js/ui/screens/results.js',
+  './js/ui/screens/stats.js',
+  './js/ui/types/shared.js', './js/ui/types/mc.js', './js/ui/types/tf.js', './js/ui/types/estimate.js',
+  './js/ui/types/order.js', './js/ui/types/match.js', './js/ui/types/type.js',
   './js/core/describe.js', './js/core/game.js', './js/core/progress.js', './js/core/rng.js',
   './js/core/scoring.js', './js/core/select.js', './js/core/text.js', './js/core/topics.js',
   './js/core/validate.js',
