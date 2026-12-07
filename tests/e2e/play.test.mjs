@@ -234,6 +234,12 @@ test('multi-topic: Canada + Food gives only those questions, toggles behave, no 
     await tid(page, 'topic-hungary').click();
     await tid(page, 'topic-mixed').click();
     assert.ok(await pressed('mixed'), 'All topics selects everything when not all are selected');
+    // With everything selected, tapping one topic tile selects only that topic.
+    await tid(page, 'topic-food').click();
+    assert.ok(await pressed('food') && !(await pressed('canada')) && !(await pressed('mixed')), 'one tap picks just that topic');
+    assert.match(await page.locator('.setup-summary').textContent(), /from Food/);
+    await tid(page, 'topic-food').click();
+    assert.ok(await pressed('food'), 'still never zero topics');
     await selectTopics(page, ['canada', 'food']);
     await tid(page, 'count-5').click();
     await tid(page, 'start').click();

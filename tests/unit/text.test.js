@@ -51,3 +51,20 @@ test('targets with digits or 3 characters or fewer need an exact match', () => {
   assert.equal(matchesTyped('Rom', ['Rome']), true);
   assert.equal(matchesTyped('budapset', ['Budapest']), true);
 });
+
+test('German leading articles are ignored in typed answers', () => {
+  assert.equal(matchesTyped('das Dorf', ['Dorf']), true);
+  assert.equal(matchesTyped('Die Beringstraße', ['Beringstraße']), true);
+  assert.equal(matchesTyped('die Republik Ragusa', ['Republik Ragusa']), true);
+  assert.equal(matchesTyped('Beringstraße', ['die Beringstraße']), true);
+  for (const art of ['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer']) {
+    assert.equal(matchesTyped(`${art} Donau`, ['Donau']), true, art);
+  }
+});
+
+test('an answer that is only an article matches nothing else', () => {
+  assert.equal(matchesTyped('die', ['Donau']), false);
+  assert.equal(matchesTyped('der', ['Rhein']), false);
+  assert.equal(normalize('die'), 'die');
+  assert.equal(normalize('die x'), 'die x'); // fewer than 2 characters would remain
+});

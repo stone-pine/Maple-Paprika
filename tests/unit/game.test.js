@@ -11,7 +11,7 @@ const Q = [
 ];
 
 test('solo walks phases and sums score', () => {
-  let s = createGame({ mode: 'solo', topic: 'mixed', questions: Q });
+  let s = createGame({ mode: 'solo', topics: ['canada'], questions: Q });
   assert.equal(s.phase, 'answer');
   assert.equal(s.index, 0);
   assert.equal(s.players.length, 1);
@@ -33,14 +33,14 @@ test('solo walks phases and sums score', () => {
 
 test('daily and review are solo-like', () => {
   for (const mode of ['daily', 'review']) {
-    const s = createGame({ mode, topic: 'mixed', questions: Q });
+    const s = createGame({ mode, topics: ['canada'], questions: Q });
     assert.equal(s.phase, 'answer');
     assert.equal(s.players.length, 1);
   }
 });
 
 test('duel flow', () => {
-  let s = createGame({ mode: 'duel', topic: 'mixed', questions: Q, players: ['Ann', 'Bob'] });
+  let s = createGame({ mode: 'duel', topics: ['canada'], questions: Q, players: ['Ann', 'Bob'] });
   assert.equal(s.phase, 'handoff');
   assert.equal(s.turn, 0);
   assert.equal(currentPlayer(s).name, 'Ann');
@@ -77,7 +77,7 @@ test('winner by points, not by correct count; ties draw', () => {
     { id: 'c', type: 'tf', difficulty: 'hard', answer: true },
   ];
   const play = (aAns, bAns) => {
-    let s = createGame({ mode: 'duel', topic: 't', questions: qs, players: ['A', 'B'] });
+    let s = createGame({ mode: 'duel', topics: ['t'], questions: qs, players: ['A', 'B'] });
     for (let i = 0; i < qs.length; i++) {
       if (s.phase === 'handoff') s = beginTurn(s);
       const [first, second] = starterOf(s) === 0 ? [aAns, bAns] : [bAns, aAns];
@@ -102,18 +102,18 @@ test('winner by points, not by correct count; ties draw', () => {
 });
 
 test('wrong-phase calls throw', () => {
-  const solo = createGame({ mode: 'solo', topic: 't', questions: Q });
+  const solo = createGame({ mode: 'solo', topics: ['t'], questions: Q });
   const rev = submitAnswer(solo, 1);
   assert.throws(() => submitAnswer(rev, 1), /Invalid phase/);
   assert.throws(() => beginTurn(solo), /Invalid phase/);
   assert.throws(() => next(solo), /Invalid phase/);
-  const duel = createGame({ mode: 'duel', topic: 't', questions: Q, players: ['A', 'B'] });
+  const duel = createGame({ mode: 'duel', topics: ['t'], questions: Q, players: ['A', 'B'] });
   assert.throws(() => submitAnswer(duel, 1), /Invalid phase/);
   assert.throws(() => next(duel), /Invalid phase/);
 });
 
 test('input state is not mutated', () => {
-  const s0 = createGame({ mode: 'duel', topic: 't', questions: Q, players: ['A', 'B'] });
+  const s0 = createGame({ mode: 'duel', topics: ['t'], questions: Q, players: ['A', 'B'] });
   const snap = JSON.stringify(s0);
   const s1 = beginTurn(s0);
   const s2 = submitAnswer(s1, 1);
@@ -124,8 +124,8 @@ test('input state is not mutated', () => {
 });
 
 test('createGame validates players and questions', () => {
-  assert.throws(() => createGame({ mode: 'duel', topic: 't', questions: Q, players: ['A'] }));
-  assert.throws(() => createGame({ mode: 'solo', topic: 't', questions: [] }));
+  assert.throws(() => createGame({ mode: 'duel', topics: ['t'], questions: Q, players: ['A'] }));
+  assert.throws(() => createGame({ mode: 'solo', topics: ['t'], questions: [] }));
 });
 
 test('winner is decided by points even when the other player has more correct answers', () => {
@@ -133,7 +133,7 @@ test('winner is decided by points even when the other player has more correct an
     { id: 'a', type: 'tf', difficulty: 'easy', answer: true },
     { id: 'b', type: 'estimate', difficulty: 'hard', answer: 50, min: 0, max: 100 },
   ];
-  let s = createGame({ mode: 'duel', topic: 't', questions: qs, players: ['A', 'B'] });
+  let s = createGame({ mode: 'duel', topics: ['t'], questions: qs, players: ['A', 'B'] });
   // A: easy correct (100 pts, 1 correct) + estimate way off (0)
   // B: easy wrong (0) + estimate 60 -> partial credit, not "correct", but 130 pts
   s = submitAnswer(beginTurn(s), true);
@@ -150,7 +150,7 @@ test('winner is decided by points even when the other player has more correct an
 });
 
 test('all transitions throw in the done phase', () => {
-  let s = createGame({ mode: 'solo', topic: 't', questions: Q });
+  let s = createGame({ mode: 'solo', topics: ['t'], questions: Q });
   s = next(submitAnswer(s, 1));
   s = next(submitAnswer(s, true));
   assert.equal(s.phase, 'done');
@@ -161,7 +161,7 @@ test('all transitions throw in the done phase', () => {
 
 const TF = (id) => ({ id, type: 'tf', difficulty: 'easy', answer: true });
 const duelOf = (n) => createGame({
-  mode: 'duel', topic: 't', questions: Array.from({ length: n }, (_, i) => TF(`q${i}`)), players: ['A', 'B'],
+  mode: 'duel', topics: ['t'], questions: Array.from({ length: n }, (_, i) => TF(`q${i}`)), players: ['A', 'B'],
 });
 
 // Plays one duel question: both players answer true (correct) unless told otherwise.
@@ -188,7 +188,7 @@ test('duel alternates the starting player', () => {
 });
 
 test('starterOf is always the first player outside duels', () => {
-  const s = createGame({ mode: 'solo', topic: 't', questions: Q });
+  const s = createGame({ mode: 'solo', topics: ['t'], questions: Q });
   assert.equal(starterOf(s, 1), 0);
   assert.equal(starterOf(s), 0);
 });

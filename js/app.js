@@ -107,6 +107,7 @@ const app = {
     state.game = game.createGame({ mode, topics, roundKey: roundKey(topics), questions, players: config.players });
     state.round = { config, dateKey, finished: false };
     state.screen = 'play';
+    syncHistory('play'); // Daily and Review start from home: Back must reach the quit sheet
     render();
   },
 
@@ -154,6 +155,12 @@ function syncHistory(screen) {
     history.back();
   }
 }
+// After a reload the browser still holds the entry pushed earlier (history.state survives a
+// reload) while the app starts at home with pushed = false. Pop it, so Back from home leaves
+// the app. history.back() rather than replaceState: replaceState would keep the extra entry in
+// the stack, and Back would land on the same app page again. The pop reloads the page at the
+// earlier entry (state null), which then starts at home. Same behaviour in Chrome and Safari.
+if (history.state?.mp) history.back();
 window.addEventListener('popstate', () => {
   if (skipPop) { skipPop = false; return; }
   pushed = false;
@@ -193,6 +200,7 @@ function currentScreen() {
 }
 
 function render() {
+  dismissSheet(); // a sheet belongs to the screen being replaced; never leave a dead closer behind
   const view = currentScreen();
   view.classList.add('enter');
   settle(view); // a second tap of a double-tap must not hit the new screen's controls

@@ -40,7 +40,7 @@ export default {
   },
   'hi-008': {
     prompt: 'Bringe diese Meilensteine des 20. Jahrhunderts in die richtige Reihenfolge.',
-    orderLabel: 'Frühestes zuerst',
+    orderLabel: 'Früheste zuerst',
     items: [
       'Erster Flug der Gebrüder Wright',
       'Start von Sputnik 1',
@@ -87,7 +87,7 @@ export default {
   },
   'hi-016': {
     prompt: 'Bringe diese berühmten Bauwerke in die Reihenfolge, in der sie begonnen oder fertiggestellt wurden.',
-    orderLabel: 'Frühestes zuerst',
+    orderLabel: 'Früheste zuerst',
     items: [
       'Cheops-Pyramide von Gizeh',
       'Parthenon in Athen',
@@ -125,7 +125,7 @@ export default {
   },
   'hi-023': {
     prompt: 'Bringe diese Ereignisse aus dem Mittelalter und der frühen Neuzeit in die richtige Reihenfolge.',
-    orderLabel: 'Frühestes zuerst',
+    orderLabel: 'Früheste zuerst',
     items: [
       'Schlacht bei Hastings',
       'Besiegelung der Magna Carta',

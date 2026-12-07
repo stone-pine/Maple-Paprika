@@ -17,7 +17,7 @@ export default {
   'sc-004': {
     prompt: 'Bring diese Planeten nach ihrem Abstand von der Sonne in die richtige Reihenfolge.',
     items: ['Merkur', 'Erde', 'Jupiter', 'Neptun'],
-    orderLabel: 'Sonnennächster zuerst',
+    orderLabel: 'Sonnennächste zuerst',
     explanation: 'Merkur ist der Sonne am nächsten, Neptun ist der am weitesten entfernte der acht Planeten. Das Licht der Sonne braucht über vier Stunden bis zum Neptun.',
   },
   'sc-005': {
@@ -110,7 +110,7 @@ export default {
   'sc-023': {
     prompt: 'Ordne diese Erdzeitalter vom ältesten zum jüngsten.',
     items: ['Kambrium', 'Devon', 'Jura', 'Kreide'],
-    orderLabel: 'Ältestes zuerst',
+    orderLabel: 'Älteste zuerst',
     explanation: 'Das Kambrium begann vor etwa 539 Millionen Jahren, die Kreidezeit endete vor 66 Millionen Jahren. Der Jura ist nach dem Juragebirge benannt.',
   },
   'sc-024': {

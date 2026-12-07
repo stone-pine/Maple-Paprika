@@ -10,8 +10,8 @@ export function normalize(s) {
     .replace(/[^a-z0-9 ]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  // Drop one leading article, unless only a single character would remain ('a b').
-  return t.replace(/^(the|a|an) (?=.{2})/, '');
+  // Drop one leading English or German article, unless only a single character would remain ('a b').
+  return t.replace(/^(the|a|an|der|die|das|den|dem|des|ein|eine|einen|einem|einer) (?=.{2})/, '');
 }
 
 // Optimal string alignment distance (Damerau, adjacent transpositions).

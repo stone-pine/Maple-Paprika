@@ -45,7 +45,7 @@ export default {
   'hu-010': {
     prompt: 'Bringe diese Ereignisse der ungarischen Geschichte in die richtige zeitliche Reihenfolge.',
     items: ['Mongoleneinfall', 'Schlacht bei Mohács', 'Österreichisch-Ungarischer Ausgleich', 'Vertrag von Trianon', 'Aufstand gegen die sowjetische Herrschaft'],
-    orderLabel: 'Das früheste zuerst',
+    orderLabel: 'Früheste zuerst',
     explanation: 'Die Mongolen fielen 1241 ein, die Osmanen siegten 1526 bei Mohács, der Ausgleich kam 1867, Trianon 1920 und der Aufstand 1956.',
   },
   'hu-011': {
@@ -94,7 +94,7 @@ export default {
   'hu-020': {
     prompt: 'Bringe diese ungarischen Nobelpreisträger nach dem Jahr ihrer Auszeichnung in die richtige Reihenfolge.',
     items: ['Albert Szent-Györgyi', 'Dennis Gabor', 'Imre Kertész', 'Katalin Karikó'],
-    orderLabel: 'Das früheste zuerst',
+    orderLabel: 'Früheste Auszeichnung zuerst',
     explanation: 'Szent-Györgyi erhielt den Preis 1937 (Medizin), Gabor 1971 (Physik), Kertész 2002 (Literatur) und Karikó 2023 (Medizin).',
   },
   'hu-021': {
@@ -142,7 +142,7 @@ export default {
   'hu-030': {
     prompt: 'Ordne diese ungarischen Komponisten nach ihrem Geburtsjahr.',
     items: ['Franz Liszt', 'Béla Bartók', 'Zoltán Kodály', 'György Ligeti'],
-    orderLabel: 'Ältester zuerst',
+    orderLabel: 'Frühestes Geburtsjahr zuerst',
     explanation: 'Liszt wurde 1811 geboren, Bartók 1881, Kodály 1882 und Ligeti 1923. Bartók und Kodály waren befreundet und sammelten gemeinsam Volkslieder.',
   },
   'hu-031': {

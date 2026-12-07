@@ -116,7 +116,7 @@ export default {
   },
   'fo-025': {
     prompt: 'Ordne diese berühmten Kunstwerke danach, wann sie entstanden sind.',
-    orderLabel: 'Frühestes zuerst',
+    orderLabel: 'Früheste zuerst',
     items: ['Mona Lisa', 'Die Sternennacht', 'Guernica', 'Campbell\'s Soup Cans'],
     explanation: 'Leonardo begann die Mona Lisa wahrscheinlich um 1503, Van Gogh malte „Die Sternennacht“ 1889, Picasso schuf „Guernica“ 1937, und Warhol fertigte „Campbell\'s Soup Cans“ in den Jahren 1961 bis 1962.'
   }

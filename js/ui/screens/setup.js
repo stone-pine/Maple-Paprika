@@ -58,6 +58,8 @@ export function render(app, { mode }) {
   function toggle(id) {
     if (id === MIXED) {
       prefs.topics = isAll() ? [allIds[0]] : allIds.slice();
+    } else if (isAll()) {
+      prefs.topics = [id]; // everything selected: a tap picks just that topic
     } else if (prefs.topics.includes(id)) {
       if (prefs.topics.length > 1) prefs.topics = prefs.topics.filter((x) => x !== id);
     } else {

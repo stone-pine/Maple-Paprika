@@ -27,7 +27,7 @@ export default {
   'wo-006': {
     prompt: 'Bring diese Länder nach ihrer Gesamtfläche in die richtige Reihenfolge.',
     items: ['Russland', 'Kanada', 'Australien', 'Indien'],
-    orderLabel: 'Größtes zuerst',
+    orderLabel: 'Größte zuerst',
     explanation: 'Russland ist mit etwa 17 Millionen Quadratkilometern das größte Land der Erde. Kanada folgt mit rund 10 Millionen auf Platz zwei.',
   },
   'wo-007': {
@@ -76,7 +76,7 @@ export default {
   'wo-016': {
     prompt: 'Ordne diese Berge nach ihrer Höhe über dem Meeresspiegel.',
     items: ['Aconcagua', 'Denali', 'Elbrus', 'Mont Blanc'],
-    orderLabel: 'Höchster zuerst',
+    orderLabel: 'Höchste zuerst',
     explanation: 'Der Aconcagua (6.961 m) in Argentinien ist der höchste Berg außerhalb Asiens. Der Denali misst etwa 6.190 m, der Elbrus 5.642 m und der Mont Blanc rund 4.800 m.',
   },
   'wo-017': {
@@ -110,7 +110,7 @@ export default {
   'wo-023': {
     prompt: 'Ordne diese Hauptstädte nach ihrer geografischen Breite.',
     items: ['Reykjavik', 'Oslo', 'London', 'Rom', 'Kairo'],
-    orderLabel: 'Von Nord nach Süd',
+    orderLabel: 'Von Norden nach Süden',
     explanation: 'Reykjavik liegt bei etwa 64 Grad nördlicher Breite und ist damit die nördlichste Hauptstadt eines unabhängigen Staates. Oslo liegt bei etwa 60, London bei 51,5, Rom bei 42 und Kairo bei 30 Grad.',
   },
   'wo-024': {

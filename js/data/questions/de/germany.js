@@ -56,7 +56,7 @@ export default {
   'de-012': {
     prompt: 'Ordne diese berühmten Deutschen nach ihrem Geburtsjahr.',
     items: ['Johann Sebastian Bach', 'Johann Wolfgang von Goethe', 'Ludwig van Beethoven', 'Albert Einstein'],
-    orderLabel: 'Ältester zuerst',
+    orderLabel: 'Frühestes Geburtsjahr zuerst',
     explanation: 'Bach wurde 1685 geboren, Goethe 1749, Beethoven 1770 und Einstein 1879.',
   },
   'de-013': {
@@ -95,7 +95,7 @@ export default {
   'de-020': {
     prompt: 'Sortiere diese deutschen Städte nach ihrer Lage.',
     items: ['Hamburg', 'Hannover', 'Frankfurt', 'München'],
-    orderLabel: 'Von Nord nach Süd',
+    orderLabel: 'Von Norden nach Süden',
     explanation: 'Hamburg liegt in der Nähe der Nordsee, München nahe den Alpen. Hannover und Frankfurt liegen dazwischen.',
   },
   'de-021': {
@@ -139,7 +139,7 @@ export default {
   'de-029': {
     prompt: 'Bringe diese Ereignisse der deutschen Geschichte in die richtige zeitliche Reihenfolge.',
     items: ['Luthers 95 Thesen', 'Beginn des Dreißigjährigen Krieges', 'Gründung des Deutschen Kaiserreichs', 'Bau der Berliner Mauer', 'Deutsche Wiedervereinigung'],
-    orderLabel: 'Frühestes zuerst',
+    orderLabel: 'Früheste zuerst',
     explanation: 'Diese Ereignisse fanden 1517, 1618, 1871, 1961 und 1990 statt.',
   },
   'de-030': {

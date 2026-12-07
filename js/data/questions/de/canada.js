@@ -36,7 +36,7 @@ export default {
   'ca-008': {
     prompt: 'Bringe diese kanadischen Städte in die Reihenfolge von West nach Ost.',
     items: ['Vancouver', 'Calgary', 'Winnipeg', 'Toronto', 'Halifax'],
-    orderLabel: 'Von West nach Ost',
+    orderLabel: 'Von Westen nach Osten',
     explanation: 'Kanada erstreckt sich über mehrere Zeitzonen. Vancouver und Halifax liegen in der Luftlinie etwa 4.400 km auseinander.',
   },
   'ca-009': {
@@ -70,7 +70,7 @@ export default {
   'ca-015': {
     prompt: 'Bringe diese kanadischen Premierminister in die Reihenfolge ihres Amtsantritts.',
     items: ['Wilfrid Laurier', 'Mackenzie King', 'Lester B. Pearson', 'Pierre Trudeau'],
-    orderLabel: 'Frühester zuerst',
+    orderLabel: 'Frühester Amtsantritt zuerst',
     explanation: 'Laurier trat 1896 sein Amt an, King 1921, Pearson 1963 und Pierre Trudeau 1968. Mackenzie King war länger im Amt als jeder andere kanadische Premierminister.',
   },
   'ca-016': {
@@ -145,7 +145,7 @@ export default {
   'ca-030': {
     prompt: 'Bringe diese Provinzen in die Reihenfolge, in der sie Kanada beigetreten sind.',
     items: ['Manitoba', 'British Columbia', 'Prince Edward Island', 'Alberta', 'Neufundland'],
-    orderLabel: 'Frühester zuerst',
+    orderLabel: 'Früheste zuerst',
     explanation: 'Manitoba trat 1870 bei, British Columbia 1871, Prince Edward Island 1873, Alberta 1905 und Neufundland 1949 als letzte Provinz.',
   },
   'ca-031': {

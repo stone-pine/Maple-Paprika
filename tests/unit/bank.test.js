@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BANK, DE } from '../../js/data/index.js';
-import { germanCoverageProblems } from '../../js/data/localize.js';
+import { germanCoverageProblems, localizeQuestion } from '../../js/data/localize.js';
 import { validateBank } from '../../js/core/validate.js';
 import { TOPICS } from '../../js/core/topics.js';
 import { normalize } from '../../js/core/text.js';
@@ -62,4 +62,13 @@ test('typed questions reject generic wrong inputs', async () => {
 
 test('every question in the bank has a German translation', () => {
   assert.deepEqual(germanCoverageProblems(BANK, DE), []);
+});
+
+test('German typed answers still match with a leading article', async () => {
+  const { matchesTyped } = await import('../../js/core/text.js');
+  for (const q of BANK.filter((x) => x.type === 'type')) {
+    const { answers } = localizeQuestion(q, 'de', DE);
+    if (/^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|the|an?) /i.test(answers[0])) continue;
+    assert.equal(matchesTyped(`die ${answers[0]}`, answers), true, `${q.id}: "die ${answers[0]}"`);
+  }
 });

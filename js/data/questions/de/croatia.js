@@ -40,7 +40,7 @@ export default {
   'hr-009': {
     prompt: 'Bringe diese Ereignisse der neueren Geschichte Kroatiens in die richtige Reihenfolge.',
     items: ['Unabhängigkeitserklärung', 'NATO-Beitritt', 'EU-Beitritt', 'Einführung des Euro'],
-    orderLabel: 'Das früheste zuerst',
+    orderLabel: 'Früheste zuerst',
     explanation: 'Kroatien erklärte 1991 seine Unabhängigkeit, trat 2009 der NATO und 2013 der EU bei und ersetzte am 1. Januar 2023 die Kuna durch den Euro.',
   },
   'hr-010': {
@@ -114,7 +114,7 @@ export default {
   'hr-024': {
     prompt: 'Ordne diese kroatischen Städte nach ihrer Einwohnerzahl bei der Volkszählung 2021.',
     items: ['Zagreb', 'Split', 'Rijeka', 'Osijek'],
-    orderLabel: 'Die größte zuerst',
+    orderLabel: 'Größte zuerst',
     explanation: 'Zagreb hat etwa 770.000 Einwohner und liegt weit vor Split (etwa 160.000), Rijeka (etwa 108.000) und Osijek (etwa 97.000).',
   },
   'hr-025': {
@@ -153,7 +153,7 @@ export default {
   'hr-032': {
     prompt: 'Bringe diese Ereignisse aus der kroatischen Geschichte in die richtige Reihenfolge.',
     items: ['Diokletian baut seinen Palast', 'Tomislav wird zum König gekrönt', 'Union mit Ungarn', 'Habsburger in Cetin gewählt'],
-    orderLabel: 'Das früheste zuerst',
+    orderLabel: 'Früheste zuerst',
     explanation: 'Der Palast stammt aus der Zeit um 300 n. Chr., Tomislav wurde um 925 gekrönt, die Union mit Ungarn geht auf das Jahr 1102 zurück, und kroatische Adlige wählten 1527 die Habsburger Herrschaft.',
   },
   'hr-033': {
