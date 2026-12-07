@@ -1,0 +1,207 @@
+// End-to-end tests: the real app in headless Chrome with an iPhone 15 viewport and touch.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { launch, tid, BANK, currentQuestion, answerSolo, answerDuel, startRound } from './helpers.mjs';
+
+let env;
+before(async () => { env = await launch(); });
+after(async () => { await env.close(); });
+
+async function fresh() { return env.newPage(); }
+
+const bodyText = (page) => page.evaluate(() => document.body.innerText);
+const nextOrResults = async (page, last) => {
+  await tid(page, 'next').click();
+  if (last) await tid(page, 'final-score').waitFor();
+  else await tid(page, 'answer-view').waitFor();
+};
+
+test('solo: Canada, 5 questions, seed 1, every type answered through its controls', async () => {
+  const { context, page, errors } = await fresh();
+  try {
+    await startRound(page, env.base, { topic: 'canada', count: 5, seed: 1 });
+    for (let i = 1; i <= 5; i++) {
+      assert.equal((await tid(page, 'question-count').textContent()).replace(/\s/g, ''), `${i}/5`);
+      const { q } = await answerSolo(page, i % 2 === 1);
+      assert.equal(q.topic, 'canada');
+      assert.ok(await tid(page, 'explanation').isVisible(), `explanation visible after question ${i}`);
+      assert.equal((await tid(page, 'explanation').textContent()).trim(), q.explanation);
+      await nextOrResults(page, i === 5);
+    }
+    assert.match((await tid(page, 'final-score').textContent()).replace(/\D/g, ''), /^\d+$/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+for (const type of ['mc', 'tf', 'estimate', 'order', 'match', 'type']) {
+  test(`question type ${type}: a correct answer shows correct feedback`, async () => {
+    const { context, page, errors } = await fresh();
+    try {
+      let found = false;
+      for (const seed of [1, 2, 3, 4, 5]) {
+        await startRound(page, env.base, { count: 30, seed });
+        for (let i = 1; i <= 30 && !found; i++) {
+          const q = await currentQuestion(page);
+          assert.equal(await tid(page, 'answer-view').getAttribute('data-type'), q.type);
+          const { correct } = await answerSolo(page, true);
+          assert.equal(correct, true, `${q.id} (${q.type}) answered correctly should be correct`);
+          if (q.type === type) found = true;
+          else if (i < 30) await nextOrResults(page, false);
+        }
+        if (found) break;
+      }
+      assert.ok(found, `no ${type} question in seeded mixed rounds`);
+      assert.equal(await tid(page, 'feedback').getAttribute('data-correct'), 'true');
+      assert.deepEqual(errors, []);
+    } finally { await context.close(); }
+  });
+}
+
+test('duel: Player B never sees Player A\'s answer before answering', async () => {
+  const { context, page, errors } = await fresh();
+  try {
+    await startRound(page, env.base, { mode: 'duel', count: 5, seed: 1, names: ['Ana', 'Ben'] });
+    for (let i = 1; i <= 5; i++) {
+      assert.equal((await page.locator('.handoff-title').textContent()), 'Ana, your turn');
+      await tid(page, 'handoff-go').click();
+      await tid(page, 'answer-view').waitFor();
+      const q = await answerDuel(page, i % 2 === 0); // Ana right on even, wrong on odd
+
+      await tid(page, 'handoff').waitFor();
+      const handoffText = await bodyText(page);
+      assert.match(handoffText, /Ben/);
+      assert.ok(!handoffText.includes(q.prompt), 'handoff screen must not show the question');
+      assert.equal(await tid(page, 'answer-view').count(), 0);
+
+      await tid(page, 'handoff-go').click();
+      await tid(page, 'answer-view').waitFor();
+      const leaked = await page.evaluate(() => {
+        const v = document.querySelector('[data-testid="answer-view"]');
+        return {
+          marked: v.querySelectorAll('.selected, .correct, .wrong, .paired, .mark').length,
+          explanation: document.querySelectorAll('[data-testid="explanation"], .explanation, [data-testid="feedback"]').length,
+          pressed: v.querySelectorAll('[aria-pressed="true"]').length,
+        };
+      });
+      assert.deepEqual(leaked, { marked: 0, explanation: 0, pressed: 0 }, 'Player B sees no trace of A\'s response');
+      await answerDuel(page, true); // Ben right
+
+      await tid(page, 'reveal').waitFor();
+      const reveal = await tid(page, 'reveal').textContent();
+      assert.match(reveal, /Ana/);
+      assert.match(reveal, /Ben/);
+      assert.equal(await tid(page, 'reveal-player-0').count(), 1);
+      assert.equal(await tid(page, 'reveal-player-1').count(), 1);
+      await tid(page, 'next').click();
+      if (i < 5) await tid(page, 'handoff').waitFor();
+    }
+    await tid(page, 'winner').waitFor();
+    assert.ok(await tid(page, 'winner').isVisible());
+    assert.equal(await tid(page, 'winner').getAttribute('data-winner'), 'Ben', 'Ben answered everything right');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('duel does not touch stats or mistakes', async () => {
+  const { context, page } = await fresh();
+  try {
+    await startRound(page, env.base, { mode: 'duel', count: 5, seed: 3, names: ['Ana', 'Ben'] });
+    for (let i = 1; i <= 5; i++) {
+      await tid(page, 'handoff-go').click(); await tid(page, 'answer-view').waitFor();
+      await answerDuel(page, false);
+      await tid(page, 'handoff-go').click(); await tid(page, 'answer-view').waitFor();
+      await answerDuel(page, false);
+      await tid(page, 'reveal').waitFor();
+      await tid(page, 'next').click();
+    }
+    await tid(page, 'winner').waitFor();
+    await tid(page, 'home').click();
+    assert.equal(await tid(page, 'review-count').textContent(), '0');
+    assert.ok(await tid(page, 'mode-review').isDisabled());
+  } finally { await context.close(); }
+});
+
+test('daily: play 7, tile shows today\'s score and cannot be started again; stats show a best % after solo', async () => {
+  const { context, page, errors } = await fresh();
+  try {
+    await page.goto(`${env.base}?seed=1`);
+    assert.ok(await tid(page, 'mode-daily').isEnabled());
+    await tid(page, 'mode-daily').click();
+    for (let i = 1; i <= 7; i++) {
+      await tid(page, 'answer-view').waitFor();
+      assert.equal((await tid(page, 'question-count').textContent()).replace(/\s/g, ''), `${i}/7`);
+      await answerSolo(page, true);
+      await nextOrResults(page, i === 7);
+    }
+    // The score counts up on the results screen: wait until it settles.
+    await page.waitForFunction(() => {
+      const el = document.querySelector('[data-testid="final-score"]');
+      const now = el.textContent;
+      const settled = el.dataset.prev === now;
+      el.dataset.prev = now;
+      return settled;
+    }, null, { polling: 300 });
+    const score = Number((await tid(page, 'final-score').textContent()).replace(/\D/g, ''));
+    assert.ok(score > 0);
+    await tid(page, 'home').click();
+    assert.equal(Number((await tid(page, 'daily-score').textContent()).replace(/\D/g, '')), score);
+    assert.ok(await tid(page, 'mode-daily').isDisabled(), 'daily is not startable twice');
+
+    // Stats: a solo round gives a best % for its topic.
+    await tid(page, 'mode-solo').click();
+    await tid(page, 'topic-canada').click();
+    await tid(page, 'count-5').click();
+    await tid(page, 'start').click();
+    for (let i = 1; i <= 5; i++) {
+      await tid(page, 'answer-view').waitFor();
+      await answerSolo(page, true);
+      await nextOrResults(page, i === 5);
+    }
+    await tid(page, 'home').click();
+    await tid(page, 'stats').click();
+    assert.match(await tid(page, 'best-canada').textContent(), /^\d+%$/);
+    assert.equal(await tid(page, 'best-germany').textContent(), '–');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('review: a wrong answer shows up, replaying it right clears it and disables Review', async () => {
+  const { context, page, errors } = await fresh();
+  try {
+    await startRound(page, env.base, { topic: 'canada', count: 5, seed: 1 });
+    for (let i = 1; i <= 5; i++) {
+      await answerSolo(page, i !== 1);
+      await nextOrResults(page, i === 5);
+    }
+    await tid(page, 'home').click();
+    assert.equal(await tid(page, 'review-count').textContent(), '1');
+    assert.ok(await tid(page, 'mode-review').isEnabled());
+
+    await tid(page, 'mode-review').click();
+    await tid(page, 'answer-view').waitFor();
+    assert.equal((await tid(page, 'question-count').textContent()).replace(/\s/g, ''), '1/1');
+    const { correct } = await answerSolo(page, true);
+    assert.equal(correct, true);
+    await nextOrResults(page, true);
+    await tid(page, 'home').click();
+    assert.equal(await tid(page, 'review-count').textContent(), '0');
+    assert.ok(await tid(page, 'mode-review').isDisabled());
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('app survives unavailable localStorage', async () => {
+  const { context, page, errors } = await fresh();
+  try {
+    await context.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } });
+    });
+    await startRound(page, env.base, { topic: 'canada', count: 5, seed: 1 });
+    await answerSolo(page, true);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('bank is large enough for the tests above', () => {
+  assert.ok(BANK.filter((q) => q.topic === 'canada').length >= 5);
+});
