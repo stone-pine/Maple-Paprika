@@ -20,8 +20,8 @@ function walk(dir) {
   });
 }
 
-test('CACHE is v5', () => {
-  assert.match(src, /const CACHE = 'maple-paprika-v5'/);
+test('CACHE is v6', () => {
+  assert.match(src, /const CACHE = 'maple-paprika-v6'/);
 });
 
 test('CACHE is a versioned maple-paprika name', () => {

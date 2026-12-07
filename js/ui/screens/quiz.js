@@ -4,6 +4,7 @@
 // on as soon as they submit, so nothing of the other player's answer is ever shown here.
 import { h, settle } from '../dom.js';
 import { icon } from '../art.js';
+import { scrollIntoScreen } from '../viewport.js';
 import { badge, iconButton, topicChip, playerPill, reducedMotion } from '../parts.js';
 import { describeAnswer } from '../../core/describe.js';
 import { confirmSheet } from '../sheet.js';
@@ -104,7 +105,7 @@ export function render(app) {
       class: 'btn btn-primary', type: 'button', 'data-testid': 'next', onClick: () => app.next(),
     }, last ? t('quiz.seeResults') : t('quiz.next')));
     progress.style.setProperty('--p', (g.index + 1) / g.questions.length);
-    requestAnimationFrame(() => card.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' }));
+    requestAnimationFrame(() => scrollIntoScreen(card, { smooth: !reducedMotion() }));
   }
 
   const header = quizHeader(app);

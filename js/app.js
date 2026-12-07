@@ -20,6 +20,7 @@ import * as handoff from './ui/screens/handoff.js';
 import * as reveal from './ui/screens/reveal.js';
 import * as results from './ui/screens/results.js';
 import { dismissSheet } from './ui/sheet.js';
+import { installViewportGuard } from './ui/viewport.js';
 import * as stats from './ui/screens/stats.js';
 
 function storage() {
@@ -31,6 +32,7 @@ function storage() {
 }
 
 initLang(storage(), window.navigator);
+installViewportGuard();
 
 const seedParam = new URLSearchParams(location.search).get('seed');
 const seed = seedParam !== null && seedParam.trim() !== '' && Number.isFinite(Number(seedParam))
