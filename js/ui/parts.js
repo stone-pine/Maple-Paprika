@@ -2,7 +2,6 @@
 import { h } from './dom.js';
 import { icon, emblem } from './art.js';
 import { topicById, MIXED } from '../core/topics.js';
-import { describeAnswer, describeResponse } from '../core/describe.js';
 
 export const DIFFICULTY_LABEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 
@@ -56,18 +55,3 @@ export const fmt = (n) => Number(n).toLocaleString('en-US');
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Answer text for the UI. Same as core describe*, except that estimate answers that are
-// years (no unit, whole steps, range inside 1000–2100) are shown without a thousands
-// separator: "1867", not "1,867".
-function isYear(q) {
-  return q.type === 'estimate' && !q.unit && Number.isInteger(q.step) && q.min >= 1000 && q.max <= 2100;
-}
-export function numberParts(q, n) {
-  return { num: isYear(q) ? String(n) : Number(n).toLocaleString('en-US'), unit: q.unit || '' };
-}
-export function answerText(q) {
-  return isYear(q) ? String(q.answer) : describeAnswer(q);
-}
-export function responseText(q, r) {
-  return isYear(q) && r !== null && r !== undefined ? String(r) : describeResponse(q, r);
-}

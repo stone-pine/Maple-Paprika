@@ -40,3 +40,15 @@ export function clear(el) {
   while (el.firstChild) el.removeChild(el.firstChild);
   return el;
 }
+
+// Double-tap guard. A tap that lands just after a screen (or a swapped-in button) appears
+// must not hit the new control under the finger: iOS delivers both taps of a quick
+// double-tap as clicks. While .settling is set, controls inside ignore pointer input
+// (see styles.css); keyboard input still works.
+export const SETTLE_MS = 400;
+
+export function settle(el, ms = SETTLE_MS) {
+  el.classList.add('settling');
+  setTimeout(() => el.classList.remove('settling'), ms);
+  return el;
+}

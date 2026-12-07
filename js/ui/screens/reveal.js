@@ -2,7 +2,8 @@
 // the points they got. Running totals underneath.
 import { h } from '../dom.js';
 import { icon } from '../art.js';
-import { badge, avatar, fmt, answerText, responseText } from '../parts.js';
+import { badge, avatar, fmt } from '../parts.js';
+import { describeAnswer, describeResponse } from '../../core/describe.js';
 import { quizHeader } from './quiz.js';
 import { currentQuestion } from '../../core/game.js';
 
@@ -19,7 +20,7 @@ export function render(app) {
       avatar(p.name, i),
       h('span', { class: 'reveal-text' },
         h('span', { class: 'reveal-name' }, p.name),
-        h('span', { class: 'reveal-said' }, responseText(q, r.response))),
+        h('span', { class: 'reveal-said' }, describeResponse(q, r.response))),
       h('span', { class: 'reveal-points' },
         h('span', { class: 'reveal-mark' }, icon(r.correct ? 'check' : r.points > 0 ? 'minus' : 'cross', 16)),
         `+${r.points}`),
@@ -32,7 +33,7 @@ export function render(app) {
     h('h2', { class: 'prompt prompt-sm' }, q.prompt),
     h('div', { class: 'answer-card' },
       h('span', { class: 'small' }, 'Correct answer'),
-      h('p', { class: 'answer-text' }, answerText(q))),
+      h('p', { class: 'answer-text' }, describeAnswer(q))),
     h('ul', { class: 'reveal-players card' }, g.players.map(playerRow)),
     h('p', { class: 'explanation card', 'data-testid': 'explanation' }, q.explanation),
     h('div', { class: 'grow' }),

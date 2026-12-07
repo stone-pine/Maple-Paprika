@@ -1,5 +1,5 @@
 // In-app confirm sheet (never window.confirm: it blocks automation and looks like a web page).
-import { h } from './dom.js';
+import { h, settle } from './dom.js';
 
 export function confirmSheet({ title, body, confirmLabel, cancelLabel = 'Cancel', danger = false, testid = 'sheet', onConfirm }) {
   const host = document.getElementById('app');
@@ -31,6 +31,7 @@ export function confirmSheet({ title, body, confirmLabel, cancelLabel = 'Cancel'
       cancel,
     ),
   );
+  settle(sheet);
   host.append(scrim, sheet);
   document.addEventListener('keydown', onKey);
   cancel.focus({ preventScroll: true });

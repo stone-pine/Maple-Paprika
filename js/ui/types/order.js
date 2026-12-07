@@ -99,18 +99,22 @@ export function mount(container, q, { onSubmit, rng = Math.random, footer }) {
         r.style.transform = shift ? `translateY(${shift}px)` : '';
       });
     }
-    function onUp() {
+    // pointerup commits the new position; pointercancel (e.g. the system took the touch)
+    // puts everything back where it was.
+    function end(commit) {
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerup', onUp);
-      el.removeEventListener('pointercancel', onUp);
+      el.removeEventListener('pointercancel', onCancel);
       els.forEach((r) => { r.style.transform = ''; });
       el.classList.remove('dragging');
-      move(from, to);
+      if (commit) move(from, to);
       list.replaceChildren(...order.map((text, i) => row(text, i)));
     }
+    const onUp = () => end(true);
+    const onCancel = () => end(false);
     el.addEventListener('pointermove', onMove);
     el.addEventListener('pointerup', onUp);
-    el.addEventListener('pointercancel', onUp);
+    el.addEventListener('pointercancel', onCancel);
   }
 
   render();

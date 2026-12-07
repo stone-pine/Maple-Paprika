@@ -1,6 +1,6 @@
 // Type the answer: a text field with autocorrect off; Enter or Submit sends it. Response = string.
 import { h } from '../dom.js';
-import { answerText } from '../parts.js';
+import { describeAnswer } from '../../core/describe.js';
 import { submitButton } from './shared.js';
 
 export function mount(container, q, { onSubmit, footer }) {
@@ -19,7 +19,11 @@ export function mount(container, q, { onSubmit, footer }) {
     'aria-label': 'Your answer',
     'data-testid': 'type-input',
     onInput: () => { submit.disabled = !input.value.trim(); },
-    onKeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } },
+    onKeydown: (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return; // Enter that confirms an IME composition is not a submit
+      e.preventDefault();
+      send();
+    },
   });
   const note = h('p', { class: 'small type-note' }, 'Spelling can be a little off. Accents are optional.');
   const view = h('div', { class: 'type-view' }, input, note);
@@ -40,7 +44,7 @@ export function mount(container, q, { onSubmit, footer }) {
   return {
     showFeedback(res) {
       view.classList.add(res.correct ? 'is-right' : 'is-wrong');
-      note.replaceChildren(res.correct ? 'Accepted answer: ' : 'Answer: ', h('strong', null, answerText(q)));
+      note.replaceChildren(res.correct ? 'Accepted answer: ' : 'Answer: ', h('strong', null, describeAnswer(q)));
     },
   };
 }

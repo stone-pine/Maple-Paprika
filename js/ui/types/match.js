@@ -12,7 +12,7 @@ export function mount(container, q, { onSubmit, rng = Math.random, footer }) {
   if (rights.every((r, i) => r === q.pairs[i][1])) rights = [...rights.slice(1), rights[0]];
 
   const pairs = new Map(); // left -> right
-  const tone = new Map(); // left -> colour slot 0..3
+  const tone = new Map(); // left -> colour slot 0..4 (lowest free)
   let selected = null; // { side, value }
   let locked = false;
 

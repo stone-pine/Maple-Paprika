@@ -2,7 +2,8 @@
 // Duel: the winner (most points) or a draw, with both players' points and correct answers.
 import { h } from '../dom.js';
 import { icon } from '../art.js';
-import { avatar, fmt, topicName, reducedMotion, answerText } from '../parts.js';
+import { avatar, fmt, topicName, reducedMotion } from '../parts.js';
+import { describeAnswer } from '../../core/describe.js';
 import { maxPoints } from '../../core/scoring.js';
 import { winner } from '../../core/game.js';
 
@@ -37,7 +38,7 @@ function recapRow(q, i, cells) {
     h('span', { class: 'recap-n' }, String(i + 1)),
     h('span', { class: 'recap-text' },
       h('span', { class: 'recap-prompt' }, q.prompt),
-      h('span', { class: 'small' }, answerText(q))),
+      h('span', { class: 'small' }, describeAnswer(q))),
     cells);
 }
 

@@ -1,5 +1,11 @@
+// Thousands separators only from 10,000 up, so years read naturally ("1867", not "1,867").
+export function formatNumber(n) {
+  const x = Number(n);
+  return Math.abs(x) >= 10000 ? x.toLocaleString('en-US') : String(x);
+}
+
 function fmtNumber(q, n) {
-  const s = Number(n).toLocaleString('en-US');
+  const s = formatNumber(n);
   return q.unit ? `${s} ${q.unit}` : s;
 }
 

@@ -2,9 +2,10 @@
 // Solo, Daily and Review show inline feedback + explanation + Next after each answer.
 // In a duel the view is always freshly mounted for the current player and the app moves
 // on as soon as they submit, so nothing of the other player's answer is ever shown here.
-import { h } from '../dom.js';
+import { h, settle } from '../dom.js';
 import { icon } from '../art.js';
-import { badge, iconButton, topicChip, playerPill, reducedMotion, answerText } from '../parts.js';
+import { badge, iconButton, topicChip, playerPill, reducedMotion } from '../parts.js';
+import { describeAnswer } from '../../core/describe.js';
 import { confirmSheet } from '../sheet.js';
 import { currentQuestion, currentPlayer } from '../../core/game.js';
 import * as mc from '../types/mc.js';
@@ -99,10 +100,11 @@ export function render(app) {
         h('span', { class: 'feedback-icon' }, icon(res.correct ? 'check' : res.points > 0 ? 'minus' : 'cross', 20)),
         h('span', { class: 'grow' }, title),
         h('span', { class: 'points' }, `+${res.points}`)),
-      showAnswer ? h('p', { class: 'result-answer' }, h('span', { class: 'small' }, 'Answer'), answerText(q)) : null,
+      showAnswer ? h('p', { class: 'result-answer' }, h('span', { class: 'small' }, 'Answer'), describeAnswer(q)) : null,
       h('p', { class: 'explanation', 'data-testid': 'explanation' }, q.explanation),
     );
     after.append(card);
+    settle(footer); // Next appears where Submit was: ignore the rest of a double-tap
     footer.replaceChildren(h('button', {
       class: 'btn btn-primary', type: 'button', 'data-testid': 'next', onClick: () => app.next(),
     }, last ? 'See results' : 'Next question'));

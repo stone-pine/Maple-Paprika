@@ -371,6 +371,8 @@ input, textarea { font: inherit; color: inherit; -webkit-user-select: text; user
 /* ---------- shared screen parts ---------- */
 .screen.enter { animation: mp-enter 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .footer:empty { display: none; }
+/* double-tap guard, see settle() in js/ui/dom.js */
+.settling button, .settling input, .settling label, .settling .order-grip { pointer-events: none; }
 .icon { flex: none; }
 .btn-danger { --edge: var(--wrong-deep); background: var(--wrong); color: #fff; }
 .scrim { animation: mp-fade 200ms ease-out; }
@@ -795,7 +797,7 @@ input, textarea { font: inherit; color: inherit; -webkit-user-select: text; user
   position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   min-height: 60px;
   padding: 6px 6px 6px 10px;
   border-radius: var(--r-ctl);
@@ -821,7 +823,7 @@ input, textarea { font: inherit; color: inherit; -webkit-user-select: text; user
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
+  width: 44px;
   height: 48px;
   color: #B9A9BC;
   touch-action: none;

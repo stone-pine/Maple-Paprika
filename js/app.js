@@ -1,7 +1,7 @@
 // Wires the screens to the core logic and to localStorage.
 // State: { progress, game, screen }. Every change goes through render().
 // ?seed=<n> fixes the random seed (question picks and shuffles) for end-to-end tests.
-import { clear } from './ui/dom.js';
+import { clear, settle } from './ui/dom.js';
 import { BANK } from './data/index.js';
 import { createRng } from './core/rng.js';
 import { MIXED } from './core/topics.js';
@@ -26,7 +26,7 @@ function storage() {
 }
 
 const seedParam = new URLSearchParams(location.search).get('seed');
-const seed = seedParam !== null && Number.isFinite(Number(seedParam))
+const seed = seedParam !== null && seedParam.trim() !== '' && Number.isFinite(Number(seedParam))
   ? Number(seedParam)
   : Math.floor(Math.random() * 2 ** 32);
 
@@ -144,6 +144,7 @@ function currentScreen() {
 function render() {
   const view = currentScreen();
   view.classList.add('enter');
+  settle(view); // a second tap of a double-tap must not hit the new screen's controls
   clear(root).append(view);
 }
 

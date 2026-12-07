@@ -2,7 +2,7 @@
 // and −/+ buttons for fine control. Response = a number (never a string).
 import { h } from '../dom.js';
 import { icon } from '../art.js';
-import { numberParts } from '../parts.js';
+import { formatNumber } from '../../core/describe.js';
 import { submitButton, lockAll } from './shared.js';
 
 function decimals(step) {
@@ -33,9 +33,9 @@ export function mount(container, q, { onSubmit, footer }) {
   const pin = h('div', { class: 'range-pin', hidden: true });
   const minus = h('button', { class: 'nudge', type: 'button', 'aria-label': 'Less', 'data-testid': 'estimate-minus', onClick: () => set(value - q.step) }, icon('minus'));
   const plus = h('button', { class: 'nudge', type: 'button', 'aria-label': 'More', 'data-testid': 'estimate-plus', onClick: () => set(value + q.step) }, icon('plus'));
-  const text = (n) => { const p = numberParts(q, n); return p.unit ? `${p.num} ${p.unit}` : p.num; };
+  const text = (n) => (q.unit ? `${formatNumber(n)} ${q.unit}` : formatNumber(n));
   // Big number with a smaller unit after it.
-  const big = (n, cls = '') => { const p = numberParts(q, n); return [h('span', { class: `est-num ${cls}` }, p.num), p.unit ? h('span', { class: 'est-unit' }, p.unit) : null]; };
+  const big = (n) => [h('span', { class: 'est-num' }, formatNumber(n)), q.unit ? h('span', { class: 'est-unit' }, q.unit) : null];
   const scale = h('div', { class: 'range-scale small' }, h('span', null, text(q.min)), h('span', null, text(q.max)));
   const result = h('div', { class: 'estimate-result', hidden: true });
 
