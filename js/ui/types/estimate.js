@@ -27,6 +27,7 @@ export function mount(container, q, { onSubmit, footer }) {
   };
   const frac = (v) => (v - q.min) / (q.max - q.min);
 
+  let downValue = null;
   const out = h('output', { class: 'estimate-value', 'data-testid': 'estimate-value', 'aria-live': 'polite' });
   const slider = h('input', {
     class: 'range',
@@ -37,9 +38,17 @@ export function mount(container, q, { onSubmit, footer }) {
     'aria-label': t('estimate.aria'),
     'data-testid': 'estimate-slider',
     onInput: () => set(Number(slider.value)),
-    // iOS ignores a tap on the track but still sends a click: set the value under the finger.
-    // Where the platform already moved the thumb, the same x gives the same value.
-    onClick: (e) => { if (!slider.disabled) set(valueAt(e.clientX, slider.getBoundingClientRect())); },
+    onPointerdown: () => { downValue = slider.value; },
+    // iOS ignores a tap on the track but still sends a click. Act only when the platform did nothing:
+    // not for keyboard/assistive clicks (detail 0), not when the value already moved since pointerdown
+    // (native tap, any drag), and not for a tap on the thumb itself.
+    onClick: (e) => {
+      if (slider.disabled || e.detail === 0 || slider.value !== downValue) return;
+      const r = slider.getBoundingClientRect();
+      const thumbX = r.left + 16 + frac(value) * (r.width - 32);
+      if (Math.abs(e.clientX - thumbX) <= 16) return;
+      set(valueAt(e.clientX, r));
+    },
   });
   const pin = h('div', { class: 'range-pin', hidden: true });
   const minus = h('button', { class: 'nudge', type: 'button', 'aria-label': t('estimate.less'), 'data-testid': 'estimate-minus', onClick: () => set(value - q.step) }, icon('minus'));

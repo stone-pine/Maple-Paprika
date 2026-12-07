@@ -218,30 +218,75 @@ each('a tap near the top edge of a button acts', async (page) => {
   await tid(page, 'feedback').waitFor({ timeout: 2000 });
 });
 
-// iOS ignores a tap on a range track (only dragging the thumb works) but still delivers a click.
-each('a tap on the slider track sets the value under the finger', async (page) => {
+// iOS ignores a tap on a range track (only dragging the thumb works) but still delivers a click,
+// preceded by pointerdown and with detail 1. The app acts on that click only when the platform did nothing.
+async function sliderSetup(page) {
   await startRound(page, env.base, { count: 5, seed: 2 }); // seed 2 opens with an estimate question
   const q = await currentQuestion(page);
   assert.equal(q.type, 'estimate');
   await idle(page);
   const slider = tid(page, 'estimate-slider');
   const b = await slider.boundingBox();
-  const x = b.x + b.width * 0.8;
-  const f = Math.min(1, Math.max(0, (x - b.x - 16) / (b.width - 32)));
   const dp = String(q.step).includes('.') ? String(q.step).length - String(q.step).indexOf('.') - 1 : 0;
-  const snapped = Number(Math.min(q.max, Math.max(q.min, Math.round((q.min + f * (q.max - q.min) - q.min) / q.step) * q.step + q.min)).toFixed(dp));
-  const click = (px) => slider.evaluate((el, cx) => {
-    const r = el.getBoundingClientRect();
-    el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: cx, clientY: r.top + r.height / 2 }));
-  }, px);
+  const snapAt = (x) => {
+    const f = Math.min(1, Math.max(0, (x - b.x - 16) / (b.width - 32)));
+    return Number(Math.min(q.max, Math.max(q.min, Math.round(f * (q.max - q.min) / q.step) * q.step + q.min)).toFixed(dp));
+  };
+  const value = async () => Number(await slider.inputValue());
+  // What iOS sends for a tap the platform ignores: pointerdown, then click.
+  const iosTap = (x, detail = 1) => slider.evaluate((el, [cx, d]) => {
+    const y = el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2;
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: cx, clientY: y }));
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: cx, clientY: y, detail: d }));
+  }, [x, detail]);
+  return { q, slider, b, snapAt, value, iosTap, y: b.y + b.height / 2 };
+}
+
+each('a tap on the slider track sets the value under the finger', async (page) => {
+  const { slider, b, snapAt, value, iosTap } = await sliderSetup(page);
+  const x = b.x + b.width * 0.8;
   const before = await tid(page, 'estimate-value').textContent();
-  await click(x);
-  assert.equal(Number(await slider.inputValue()), snapped);
+  await iosTap(x);
+  assert.equal(await value(), snapAt(x));
   assert.notEqual(await tid(page, 'estimate-value').textContent(), before);
 
   // Locked: the same kind of tap changes nothing.
+  const locked = await value();
   await tid(page, 'submit').click();
   await tid(page, 'feedback').waitFor();
-  await click(b.x + b.width * 0.2);
-  assert.equal(Number(await slider.inputValue()), snapped);
+  await iosTap(b.x + b.width * 0.2);
+  assert.equal(await value(), locked);
+});
+
+each('a real touch tap on the slider track sets the value under the finger', async (page) => {
+  const { b, snapAt, value, y } = await sliderSetup(page);
+  const x = b.x + b.width * 0.8;
+  await page.touchscreen.tap(x, y);
+  assert.equal(await value(), snapAt(x));
+});
+
+each('a tap on the slider thumb leaves the value alone', async (page) => {
+  const { b, value, iosTap } = await sliderSetup(page);
+  const start = await value();
+  await iosTap(b.x + b.width / 2 + 10); // the thumb starts at the midpoint
+  assert.equal(await value(), start);
+});
+
+each('a click with detail 0 (keyboard or assistive tech) leaves the value alone', async (page) => {
+  const { b, value, iosTap } = await sliderSetup(page);
+  const start = await value();
+  await iosTap(b.x + b.width * 0.8, 0);
+  assert.equal(await value(), start);
+});
+
+each('a drag started off-centre keeps its value on release', async (page) => {
+  const { b, value, y } = await sliderSetup(page);
+  const centre = b.x + b.width / 2;
+  await page.mouse.move(centre + 10, y);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width * 0.7, y, { steps: 5 });
+  const dragged = await value();
+  assert.notEqual(dragged, await tid(page, 'estimate-slider').getAttribute('min'));
+  await page.mouse.up(); // fires a click at the release point
+  assert.equal(await value(), dragged);
 });
